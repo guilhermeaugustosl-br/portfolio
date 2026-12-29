@@ -1,0 +1,23 @@
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel/
+
+# Dependências, builds e temporários
+node_modules/
+dist/
+build/
+.cache/
+tmp/
+*.log
+*.tmp
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

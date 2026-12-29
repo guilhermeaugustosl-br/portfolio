@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guilherme Augusto</title>
+<meta name="claude:search" content="Site de portfólio pessoal de Guilherme Augusto, em português. Mostra o projeto RESENHA HUB com vídeo e uma simulação de ataques e barreiras de segurança, experimentos de hash, senha, sub-rede e permissões, compara riscos de transporte com riscos de rede, conta a trajetória e os próximos passos, e tem um terminal que responde a comandos. Visual de desenvolvedor e cibersegurança, em verde e âmbar, com um retrato feito de hexadecimal.">
+<meta name="description" content="Estudante de Cibersegurança. Construo produtos digitais usando IA. Conheça o RESENHA HUB, meus estudos e minha trajetória.">
+<meta property="og:title" content="Guilherme Augusto">
+<meta property="og:description" content="Estudo como proteger sistemas e construo produtos digitais usando IA.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="assets/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06120b">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <a class="marca" href="#inicio">guilherme<span class="cursor" aria-hidden="true"></span></a>
+  <nav class="secoes" aria-label="Seções">
+    <a href="#projeto">Projeto</a>
+    <a href="#seguranca">Segurança</a>
+    <a href="#historia">História</a>
+    <a href="#futuro">Futuro</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <div class="perfis">
+    <a href="https://github.com/guilhermeaugustosl-br">GitHub</a>
+    <a href="https://www.linkedin.com/in/guilhermeaugustosl">LinkedIn</a>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="inicio" id="inicio">
+  <figure class="retrato" id="retrato">
+    <div class="quadro">
+      <canvas id="hex" role="img" aria-label="Retrato de Guilherme desenhado com caracteres hexadecimais"></canvas>
+    </div>
+    <figcaption>
+      <span>Este retrato é a minha apresentação escrita em hexadecimal.</span>
+      <button type="button" id="espalhar">Espalhar retrato</button>
+    </figcaption>
+  </figure>
+  <div class="apresentacao">
+    <h1><span class="so-leitor">Guilherme Augusto</span><span id="nome" aria-hidden="true">Guilherme
+Augusto</span></h1>
+    <p class="frase" id="frase" aria-live="polite">Estudo como proteger sistemas e construo produtos digitais usando IA.</p>
+    <p class="acoes"><a class="botao" id="caminho" href="#projeto">Ver o que já construí</a></p>
+    <div class="visita">
+      <p id="pergunta">O que traz você aqui?</p>
+      <div class="opcoes" role="group" aria-labelledby="pergunta"></div>
+    </div>
+  </div>
+</section>
+
+<section class="projeto" id="projeto">
+  <div class="miolo">
+    <div class="abertura">
+      <h2>RESENHA HUB</h2>
+      <p class="frase">Uma plataforma web que organiza as partidas de Counter-Strike 2 de uma comunidade de jogadores, do lobby ao placar.</p>
+    </div>
+    <div class="video">
+      <video id="demo" muted loop playsinline preload="metadata" poster="assets/resenha-hub-poster-4k.jpg" width="3840" height="2160" aria-label="Demonstração do RESENHA HUB: marcar horário, sortear times, ver a vitória e o ranking">
+        <source src="assets/resenha-hub-demo-1080.mp4" type="video/mp4" media="(max-width: 860px)">
+        <source src="assets/resenha-hub-demo-4k.mp4" type="video/mp4">
+        <source src="assets/resenha-hub-demo-1080.mp4" type="video/mp4">
+      </video>
+      <div class="controles">
+        <div class="cenas" role="group" aria-label="Cenas do vídeo"></div>
+        <button type="button" id="tocar">Reproduzir vídeo</button>
+      </div>
+    </div>
+    <div class="fatos">
+      <div>
+        <h3>O que eu fiz</h3>
+        <p>Defini o produto, as regras e as prioridades. Escolhi entre alternativas técnicas, pedi e aprovei revisões de segurança, testei, publiquei e cuido da operação.</p>
+      </div>
+      <div>
+        <h3>Como foi construído</h3>
+        <p>Com desenvolvimento assistido por IA. O código foi escrito com Claude Code e Codex, sob a minha direção. A comunidade contribuiu com ideias e testes.</p>
+      </div>
+      <div>
+        <h3>Situação</h3>
+        <p>Projeto pessoal, no ar desde dezembro de 2026 e em evolução. O acesso é por convite e o código é privado.</p>
+      </div>
+    </div>
+    <p class="base"><strong>Base técnica do projeto:</strong> Next.js, React, TypeScript, Supabase (Postgres), Drizzle, Vercel e Cloudflare.</p>
+    <p class="acoes"><a class="botao" href="https://resenhahub.com.br">Abrir o RESENHA HUB</a></p>
+  </div>
+</section>
+
+<section class="seguranca" id="seguranca">
+  <div class="miolo">
+    <div class="abertura">
+      <h2>Quem consegue passar?</h2>
+      <p class="frase">Escolha um ataque e veja onde ele para. Depois desligue essa barreira e tente de novo.</p>
+    </div>
+    <div class="simulador">
+      <div class="ataques">
+        <h3 id="quem-tenta">Quem está tentando</h3>
+        <div class="quem" role="group" aria-labelledby="quem-tenta"></div>
+      </div>
+      <div class="laudo" aria-live="polite">
+        <p class="veredito"></p>
+        <p class="relato"></p>
+        <dl>
+          <div><dt>O nome disso</dt><dd class="nome-golpe"></dd></div>
+          <div><dt>O que ensina</dt><dd class="licao"></dd></div>
+        </dl>
+      </div>
+      <div class="defesa">
+        <div class="defesa-topo">
+          <h3 id="barreiras">Barreiras</h3>
+          <button type="button" id="religar">Ligar todas</button>
+        </div>
+        <ol class="portas" aria-labelledby="barreiras"></ol>
+      </div>
+    </div>
+    <p class="nota">Simulação simplificada das proteções que existem no RESENHA HUB. Pedi as revisões de segurança e aprovei cada mudança. O código foi escrito com IA. O banco também tem cópia diária criptografada.</p>
+
+    <div class="bancada">
+      <div class="abertura">
+        <h3 class="titulo">Teste você mesmo</h3>
+        <p>Quatro conceitos que estou estudando, para mexer e ver o que acontece. Tudo roda no seu navegador, e nada do que você digitar sai daqui.</p>
+      </div>
+      <div class="abas" role="tablist" aria-label="Experimentos">
+        <button type="button" role="tab" id="aba-hash" aria-controls="exp-hash">Hash</button>
+        <button type="button" role="tab" id="aba-senha" aria-controls="exp-senha">Força da senha</button>
+        <button type="button" role="tab" id="aba-rede" aria-controls="exp-rede">Sub-rede</button>
+        <button type="button" role="tab" id="aba-permissao" aria-controls="exp-permissao">Permissões</button>
+      </div>
+
+      <div class="exp" role="tabpanel" id="exp-hash" aria-labelledby="aba-hash">
+        <div class="mexer">
+          <h4>Mude uma letra e o resultado inteiro muda</h4>
+          <p>O hash é a impressão digital de um conteúdo. Ele mostra se algo foi alterado, e não dá para desfazer a conta e voltar ao original.</p>
+          <label for="hash-a">Mensagem original</label>
+          <input id="hash-a" value="Carga liberada para o motorista 12" maxlength="80" autocomplete="off" spellcheck="false">
+          <label for="hash-b">Mensagem recebida</label>
+          <input id="hash-b" value="Carga liberada para o motorista 13" maxlength="80" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="ver">
+          <p class="destaque" id="hash-veredito" aria-live="polite"></p>
+          <p class="rotulo">SHA-256 da original</p>
+          <p class="codigo" id="hash-1"></p>
+          <p class="rotulo">SHA-256 da recebida</p>
+          <p class="codigo" id="hash-2"></p>
+          <p class="uso">No HUB, o convite é guardado só como hash. Quem visse o banco não conseguiria usar o link.</p>
+        </div>
+      </div>
+
+      <div class="exp" role="tabpanel" id="exp-senha" aria-labelledby="aba-senha" hidden>
+        <div class="mexer">
+          <h4>Tamanho pesa mais do que símbolo</h4>
+          <p>Cada caractere a mais multiplica o trabalho de quem tenta todas as combinações. Mude o tamanho e compare.</p>
+          <label for="tamanho">Tamanho: <output id="tamanho-valor" for="tamanho"></output></label>
+          <input type="range" id="tamanho" min="4" max="24" value="8">
+          <fieldset>
+            <legend>Caracteres usados, além de letras minúsculas</legend>
+            <label><input type="checkbox" id="maiusculas" checked> Maiúsculas</label>
+            <label><input type="checkbox" id="numeros" checked> Números</label>
+            <label><input type="checkbox" id="simbolos"> Símbolos</label>
+          </fieldset>
+        </div>
+        <div class="ver">
+          <p class="rotulo">Tempo para testar todas as combinações</p>
+          <p class="destaque grande" id="senha-tempo" aria-live="polite"></p>
+          <p id="senha-conta"></p>
+          <p class="uso">Vale para senhas sorteadas e supõe 100 bilhões de tentativas por segundo. Uma senha que já vazou cai na hora, com qualquer tamanho. Por isso o HUB recusa senhas vazadas.</p>
+        </div>
+      </div>
+
+      <div class="exp" role="tabpanel" id="exp-rede" aria-labelledby="aba-rede" hidden>
+        <div class="mexer">
+          <h4>Dividir a rede limita o estrago</h4>
+          <p>Uma sub-rede separa quem conversa direto com quem. Se um equipamento for invadido, o firewall entre as redes pode impedir que o problema se espalhe.</p>
+          <label for="ip">Endereço IPv4</label>
+          <input id="ip" value="192.168.10.77" inputmode="decimal" maxlength="15" autocomplete="off" spellcheck="false" aria-describedby="ip-erro">
+          <p class="erro" id="ip-erro" aria-live="polite"></p>
+          <label for="prefixo">Prefixo: <output id="prefixo-valor" for="prefixo"></output></label>
+          <input type="range" id="prefixo" min="8" max="30" value="26">
+        </div>
+        <div class="ver">
+          <p class="rotulo">O mesmo endereço em binário</p>
+          <p class="bits" id="bits"></p>
+          <p class="legenda"><span class="b-rede">Rede</span> <span class="b-host">Equipamento</span></p>
+          <dl class="ficha" id="ficha" aria-live="polite"></dl>
+          <p class="uso">Na graduação, já montei redes com sub-redes e VLAN no simulador Packet Tracer.</p>
+        </div>
+      </div>
+
+      <div class="exp" role="tabpanel" id="exp-permissao" aria-labelledby="aba-permissao" hidden>
+        <div class="mexer">
+          <h4>Cada um com o acesso de que precisa</h4>
+          <p>No Linux, todo arquivo diz o que o dono, o grupo e os outros podem fazer. Marque as permissões do arquivo relatorio.txt.</p>
+          <table class="matriz">
+            <thead><tr><td></td><th scope="col">Ler</th><th scope="col">Alterar</th><th scope="col">Executar</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="ver">
+          <p class="rotulo">Comando</p>
+          <p class="destaque codigo" id="chmod"></p>
+          <p class="codigo" id="lsl"></p>
+          <p class="destaque" id="parecer" aria-live="polite"></p>
+          <p class="uso">Pratiquei isso em uma máquina virtual Linux, na disciplina de sistemas operacionais.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="riscos" id="riscos">
+  <div class="miolo">
+    <h2>Comecei protegendo cargas. Agora estudo como proteger dados.</h2>
+    <p class="intro">Trabalho há mais de quatro anos com gerenciamento de riscos no transporte. Quando estudei a LGPD, vi o mesmo problema no mundo digital: coisas valiosas, vulneráveis e que precisam de controles.</p>
+    <div class="lados" aria-hidden="true"><span>Na estrada</span><span>Na rede</span></div>
+    <ol class="casos">
+      <li>
+        <h3>Identidade</h3>
+        <p class="estrada">O veículo e o motorista mudam, e ninguém valida a troca antes da saída.</p>
+        <p class="rede">Um dispositivo desconhecido entra na rede sem se autenticar.</p>
+        <p class="regra">Validar primeiro, liberar depois.</p>
+      </li>
+      <li>
+        <h3>Padrão</h3>
+        <p class="estrada">A mesma falha se repete, e quase sempre com o mesmo grupo de pessoas.</p>
+        <p class="rede">Um alerta recorrente só faz sentido quando os eventos são correlacionados.</p>
+        <p class="regra">Procurar a origem, e não só tratar cada caso.</p>
+      </li>
+      <li>
+        <h3>Privilégio</h3>
+        <p class="estrada">Quem está na ponta consegue alterar uma configuração que deveria ser da central.</p>
+        <p class="rede">Um usuário comum tem permissão de administrador.</p>
+        <p class="regra">Dar a cada um só o acesso de que precisa.</p>
+      </li>
+      <li>
+        <h3>Resposta</h3>
+        <p class="estrada">Uma parada fora do previsto exige decidir rápido quem age e em que ordem.</p>
+        <p class="rede">Um incidente pede contenção, escalonamento e comunicação.</p>
+        <p class="regra">Ter o protocolo pronto antes do problema.</p>
+      </li>
+    </ol>
+    <article class="caso">
+      <h3>A viagem que saiu com outro motorista</h3>
+      <dl>
+        <div><dt>O que aconteceu</dt><dd>A viagem começou sem registro. Depois se descobriu que o veículo e o motorista eram outros, e que a troca não tinha passado pela validação.</dd></div>
+        <div><dt>Por que era grave</dt><dd>A central perde a rastreabilidade, responde pior a um incidente, e a carga pode ficar sem a cobertura do seguro.</dd></div>
+        <div><dt>O que recomendei</dt><dd>Nada sai antes da validação. Toda troca entra no sistema na hora, e a comunicação passa por um canal definido.</dd></div>
+      </dl>
+      <p><a href="https://guilhermeasl-portfolio.notion.site/Falha-de-Valida-o-Operacional-em-Transporte-de-Carga-330753c552c880d99bd2eff5e110bddb">Ler o estudo de caso completo no Notion</a></p>
+    </article>
+    <p class="nota">São situações da operação, descritas de forma geral e sem nomes ou identificadores. O lado da rede é o que estou estudando agora, e não experiência profissional na área.</p>
+  </div>
+</section>
+
+<section class="historia" id="historia">
+  <div class="miolo">
+    <h2>De onde vim e para onde vou</h2>
+    <p class="dica">Passe o mouse ou toque em cada período para ver as datas.</p>
+    <ul class="trilhas">
+      <li class="t-unicamp"><span aria-hidden="true">Aprendiz administrativo</span><button type="button" aria-label="Aprendiz administrativo" aria-describedby="d-unicamp"></button><p class="datas" id="d-unicamp"><b>Set/2019 a jan/2021</b>UNICAMP</p></li>
+      <li class="t-monitor"><span aria-hidden="true">Operador de Monitoramento</span><button type="button" aria-label="Operador de Monitoramento" aria-describedby="d-monitor"></button><p class="datas" id="d-monitor"><b>Set/2022 a abr/2025</b>Empresa de gerenciamento de riscos</p></li>
+      <li class="t-vendas"><span aria-hidden="true">Prospecção e vendas (PJ)</span><button type="button" aria-label="Prospecção e vendas (PJ)" aria-describedby="d-vendas"></button><p class="datas" id="d-vendas"><b>Mar/2024 a jan/2025</b>Como autônomo/PJ, em paralelo à central</p></li>
+      <li class="t-assist"><span aria-hidden="true">Assistente de Riscos</span><button type="button" aria-label="Assistente de Riscos" aria-describedby="d-assist"></button><p class="datas" id="d-assist"><b>Abr/2025 a abr/2026</b>Mesma empresa de gerenciamento de riscos</p></li>
+      <li class="t-lider"><span aria-hidden="true">Líder de Riscos</span><button type="button" aria-label="Líder de Riscos" aria-describedby="d-lider"></button><p class="datas" id="d-lider"><b>Abr/2026 até hoje</b>Mesma empresa de gerenciamento de riscos</p></li>
+      <li class="t-curso"><span aria-hidden="true">Graduação em Cibersegurança</span><button type="button" aria-label="Graduação em Cibersegurança" aria-describedby="d-curso"></button><p class="datas" id="d-curso"><b>Abr/2026 a 2029</b>Instituto Infnet, em andamento</p></li>
+      <li class="t-hub"><span aria-hidden="true">AI Builder</span><button type="button" aria-label="AI Builder" aria-describedby="d-hub"></button><p class="datas" id="d-hub"><b>Set/2026 até hoje</b>Uso IA para criar e lançar produtos digitais</p></li>
+      <li class="t-meta"><span aria-hidden="true">Meta: AI Product Engineer</span><button type="button" aria-label="Meta: AI Product Engineer" aria-describedby="d-meta"></button><p class="datas" id="d-meta"><b>De 2027 em diante</b>Criar produtos com IA dentro e saber protegê-los</p></li>
+    </ul>
+    <ol class="anos" aria-hidden="true"><li>2019</li><li>2021</li><li>2023</li><li>2025</li><li class="hoje">2027</li><li>2029</li></ol>
+    <ul class="cores">
+      <li class="c-verde">Trabalho e Cibersegurança</li>
+      <li class="c-ambar">Criação de produtos com o uso de IA</li>
+      <li class="c-meta">As duas frentes juntas</li>
+    </ul>
+    <ol class="capitulos">
+      <li><h3><span>2019</span> Meu primeiro emprego</h3><p>Fui aprendiz administrativo na UNICAMP e saí de lá com uma carta de recomendação da coordenação.</p></li>
+      <li><h3><span>2022</span> Entro na central, aos 19 anos</h3><p>Começo como Operador de Monitoramento em uma empresa de gerenciamento de riscos, acompanhando cargas em tempo real. Poucos meses depois, sou eleito Operador do Mês.</p></li>
+      <li><h3><span>2024</span> Aprendo a ouvir clientes</h3><p>Em paralelo, trabalho por 11 meses como autônomo (PJ), com prospecção e vendas. Meu papel é entender a necessidade de cada um e apresentar uma primeira solução.</p></li>
+      <li><h3><span>2025</span> Passo a analisar e a ensinar</h3><p>Como Assistente de Riscos, faço relatórios e auditorias internas e começo a treinar quem chega.</p></li>
+      <li class="marco"><h3><span>2026</span> Viro líder, estudante e criador de produto</h3><p>Aos 22, assumo a liderança da equipe de riscos e começo a graduação em Cibersegurança. Também viro AI Builder: uso IA para criar e lançar produtos digitais. O primeiro que coloquei no ar é o RESENHA HUB.</p></li>
+      <li class="meta"><h3><span>Depois</span> Quero ser AI Product Engineer</h3><p>Hoje uso IA para construir. O próximo passo é criar produtos com IA dentro deles, como chatbots e agentes, e usar o que aprendo em Cibersegurança para que nasçam protegidos.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="pessoas" id="pessoas">
+  <div class="miolo">
+    <h2>Já treinei mais de 30 pessoas</h2>
+    <div class="modo">
+      <p class="frase">Hoje acompanho a equipe, analiso riscos e tomo decisões em tempo real. É a experiência que quero levar para times de tecnologia.</p>
+      <p><a href="https://www.linkedin.com/in/guilhermeaugustosl/details/recommendations/">Ler minhas recomendações no LinkedIn</a></p>
+    </div>
+    <blockquote><p>Mesmo em um período relativamente curto de gestão, já pude identificar suas competências técnicas e comportamentais acima da média.</p><footer>Gestor direto, 2026</footer></blockquote>
+    <blockquote><p>(...) de fácil aprendizado, ágil e possui senso de dono, o que enriquece ainda mais o seu perfil profissional.</p><footer>Gestora direta, 2025</footer></blockquote>
+  </div>
+</section>
+
+<section class="futuro" id="futuro">
+  <div class="miolo">
+    <h2>Daqui para a frente</h2>
+    <div class="rumo">
+      <h3>Quero ser AI Product Engineer e saber proteger o que construo</h3>
+      <div>
+        <h4>Construir</h4>
+        <p>Sair de produtos feitos usando IA para produtos com IA dentro, como chatbots e agentes que resolvem uma tarefa de verdade.</p>
+      </div>
+      <div>
+        <h4>Proteger</h4>
+        <p>Aprender a limitar o que um agente pode fazer, a cuidar dos dados que ele lê e a barrar instruções maliciosas escondidas em um texto.</p>
+      </div>
+    </div>
+    <div class="curso">
+      <div>
+        <h3>Segurança da Informação e Defesa Cibernética</h3>
+        <p>Graduação tecnológica no Instituto Infnet, de 2026 a 2029. São cinco blocos, e estou entrando no segundo semestre.</p>
+      </div>
+      <ol class="linha">
+        <li class="agora"><b>Redes</b>Arquitetura de computadores, redes e cibersegurança
+          <dl>
+            <div><dt>Já estudei</dt><dd>Fundamentos de redes, arquitetura de computadores e sistemas operacionais</dd></div>
+            <div><dt>De janeiro a abril de 2027</dt><dd>Redes de computadores, fundamentos de cibersegurança e fluência em IA</dd></div>
+          </dl>
+        </li>
+        <li><b>Purple Team</b>Segurança de aplicações web e APIs, análise de tráfego e computação forense</li>
+        <li><b>Normas</b>ISO 27001, continuidade de negócios, governança e proteção de dados</li>
+        <li><b>Blue Team</b>Detecção de intrusão, vulnerabilidades e resposta a incidentes em um SOC</li>
+        <li><b>Red Team</b>Reconhecimento, testes de invasão e pós-exploração em laboratório</li>
+      </ol>
+    </div>
+    <div class="listas">
+      <div>
+        <h3>O que quero construir</h3>
+        <ul>
+          <li><b>Produtos que resolvam problemas reais</b> E que possam gerar receita. Estudo SaaS e automação para chegar lá.</li>
+          <li><b>RESENHA HUB</b> Continuar evoluindo com quem usa.</li>
+          <li><b>Convergência Kids</b> Refazer do zero o app de check-in de crianças da minha igreja. A primeira versão foi um protótipo, que descontinuei.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>O que já estudei para isso</h3>
+        <ul>
+          <li><b>Especialista em IA</b> Alura, em andamento</li>
+          <li><b>Claude Code, Claude Platform e uso de ferramentas pela API</b> Anthropic</li>
+          <li><b>Nano Course de Cybersecurity</b> FIAP</li>
+          <li><b>Networking Basics e Computer Hardware Basics</b> Cisco</li>
+          <li><b>Lei Geral de Proteção de Dados</b> Fundação Bradesco</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contato" id="contato">
+  <div class="miolo">
+    <div>
+      <h2>Vamos conversar</h2>
+      <p class="frase">Se você trabalha com segurança, IA ou produtos digitais, me chame por onde preferir.</p>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/guilhermeaugustosl"><b>LinkedIn</b><span>O melhor lugar para falar comigo</span></a></li>
+        <li><a href="mailto:guilhermeaugustosl2003@gmail.com"><b>E-mail</b><span>guilhermeaugustosl2003@gmail.com</span></a></li>
+        <li><a href="https://github.com/guilhermeaugustosl-br"><b>GitHub</b><span>guilhermeaugustosl-br, onde apresento meus projetos</span></a></li>
+        <li><a href="https://medium.com/@guilhermeaugustosl/iniciando-minha-jornada-em-seguran%C3%A7a-da-informa%C3%A7%C3%A3o-e-defesa-cibern%C3%A9tica-59de459d1946"><b>Medium</b><span>Como comecei em segurança da informação</span></a></li>
+      </ul>
+    </div>
+    <div class="terminal">
+      <div class="saida" id="saida" role="log" aria-label="Respostas do terminal" tabindex="0"></div>
+      <form id="linha">
+        <label for="comando">visitante@gui:~$</label>
+        <input id="comando" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="ajuda">
+      </form>
+      <div class="atalhos" role="group" aria-label="Comandos prontos"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Este site também foi feito com desenvolvimento assistido por IA. Ele não usa cookies nem rastreadores.</p>
+  <a href="creditos.txt">Créditos de código aberto</a>
+  <a href="#inicio">Voltar ao início</a>
+</footer>
+
+<script src="retrato.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
