@@ -167,6 +167,29 @@ for (const [largura, altura] of [[320, 640], [375, 812], [768, 1024], [1280, 800
   });
 }
 
+test("sub-rede: um IP inválido não mantém o resultado anterior", async (t) => {
+  const p = await abrir(t);
+  await p.locator("#aba-rede").click();
+  const ip = p.locator("#ip"), painel = p.locator("#exp-rede .ver"), valores = p.locator("#ficha dd");
+  const valido = await painel.innerText(), altura = (await painel.boundingBox()).height;
+  assert.match(valido, /192\.168\.10\.64\/26/);
+  for (const errado of ["192.168.10.", "192.168.10.999", "abc", ""]) {
+    await ip.fill(errado);
+    assert.equal(await ip.getAttribute("aria-invalid"), "true");
+    assert.notEqual(await p.locator("#ip-erro").innerText(), "");
+    assert.deepEqual([...new Set(await valores.allInnerTexts())], ["–"], `"${errado}": a ficha manteve um resultado`);
+    assert.doesNotMatch(await p.locator("#bits").innerText(), /[01]/, `"${errado}": os bits antigos continuam`);
+    // Mexer no prefixo com o IP ainda errado também não pode trazer nada de volta.
+    await p.locator("#prefixo").press("ArrowLeft");
+    assert.doesNotMatch(await painel.innerText(), /\d+\.\d+/);
+    await p.locator("#prefixo").press("ArrowRight");
+    assert.ok(Math.abs((await painel.boundingBox()).height - altura) < 1, `"${errado}": o painel mudou de altura`);
+  }
+  await ip.fill("192.168.10.77");
+  assert.equal(await painel.innerText(), valido);
+  assert.equal(await p.locator("#ip-erro").innerText(), "");
+});
+
 for (const [largura, altura] of [[568, 320], [667, 375], [812, 375], [844, 390]]) {
   test(`responsividade: a abertura cabe no celular deitado em ${largura} x ${altura}`, async (t) => {
     const p = await abrir(t, { largura, altura });

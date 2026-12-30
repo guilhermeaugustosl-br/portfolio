@@ -597,7 +597,12 @@ if (!semMovimento) {
       $("#prefixo-valor").textContent = `/${p}`;
       ip.setAttribute("aria-invalid", n === null);
       erro.textContent = n === null ? "Use quatro números de 0 a 255, separados por ponto." : "";
-      if (n === null) return;
+      if (n === null) {
+        // Sem endereço válido, não há resultado: os traços guardam o lugar para o painel não pular.
+        for (const s of document.querySelectorAll("#bits span span")) { s.textContent = "·"; s.className = ""; }
+        for (const dd of ficha.querySelectorAll("dd")) if (dd.textContent !== "–") dd.textContent = "–";
+        return;
+      }
       const mascara = (0xffffffff << (32 - p)) >>> 0, rede = (n & mascara) >>> 0, fim = (rede | ~mascara) >>> 0;
       const binario = (n >>> 0).toString(2).padStart(32, "0");
       $("#bits").replaceChildren(...[0, 8, 16, 24].map((c) => {
