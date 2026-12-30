@@ -2,10 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import vm from "node:vm";
-import { RAIZ } from "./servidor.js";
+import { dentroDaRaiz, RAIZ, servir } from "./servidor.js";
 
 const ler = (nome) => readFileSync(join(RAIZ, nome), "utf8");
 const html = ler("index.html"), css = ler("style.css");
@@ -47,6 +49,28 @@ test("nenhum número de telefone foi publicado", () => {
     assert.doesNotMatch(texto, /tel:|wa\.me/i, nome);
     assert.doesNotMatch(texto, /\(?\b\d{2}\)?[ .-]?9\d{4}[ .-]?\d{4}\b/, nome);
   }
+});
+
+test("o servidor de testes só entrega arquivos do site", async (t) => {
+  assert.ok(dentroDaRaiz(RAIZ, join(RAIZ, "assets", "icone.svg")));
+  assert.ok(!dentroDaRaiz(RAIZ, RAIZ));
+  assert.ok(!dentroDaRaiz(RAIZ, dirname(RAIZ)));
+  assert.ok(!dentroDaRaiz(join(RAIZ, "site"), join(RAIZ, "site-copia", "x.txt")), "pasta vizinha com nome parecido");
+
+  // Um arquivo que existe de verdade fora da raiz: se o servidor deixar escapar, a resposta é 200.
+  const fora = mkdtempSync(join(tmpdir(), "portfolio-"));
+  writeFileSync(join(fora, "segredo.txt"), "fora do site");
+  const fuga = "/" + relative(RAIZ, join(fora, "segredo.txt")).replaceAll("\\", "/");
+  const site = await servir();
+  t.after(() => { site.fechar(); rmSync(fora, { recursive: true }); });
+  // Pedido direto, porque fetch e navegador arrumam o ".." antes de enviar.
+  const pedir = (path) => new Promise((ok, erro) => {
+    request(site.url, { path }, (res) => { res.resume(); ok(res.statusCode); }).on("error", erro).end();
+  });
+  assert.equal(await pedir("/"), 200);
+  assert.equal(await pedir("/assets/icone.svg?v=1"), 200);
+  for (const path of [fuga, fuga.replaceAll("..", "%2e%2e"), fuga.replaceAll("../", "..%2f"), "/assets/.." + fuga, "/../", "/.gitignore", "/.git/HEAD", "/%", "/%00"])
+    assert.equal(await pedir(path), 404, path);
 });
 
 test("a política de segurança só aceita arquivos do próprio site", () => {
