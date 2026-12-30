@@ -245,11 +245,49 @@ test("movimento reduzido: o retrato fica parado com o mouse em cima", async (t) 
   assert.equal(await imagensDoRetrato(p), 1);
 });
 
-test("movimento reduzido: vale também quando é ligado durante a visita", { todo: "problema 15" }, async (t) => {
+test("movimento reduzido: vale também quando é ligado durante a visita", async (t) => {
   const p = await abrir(t, { calmo: false });
   await retratoPronto(p);
   await p.waitForTimeout(1500);
+  assert.ok(await p.locator("#espalhar").isVisible());
+  // Liga a preferência com as partículas espalhadas, no meio do movimento.
+  await p.locator("#espalhar").click();
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.waitForTimeout(500);
+  await p.waitForTimeout(100);
   assert.equal(await imagensDoRetrato(p), 1, "o retrato continuou se movendo");
+  assert.ok(await p.locator("#espalhar").isHidden(), "o botão que espalha o retrato continuou na tela");
+  const parado = await p.locator("#hex").evaluate((c) => c.toDataURL());
+  const calmo = await abrir(t);
+  await retratoPronto(calmo);
+  assert.equal(parado, await calmo.locator("#hex").evaluate((c) => c.toDataURL()), "o retrato parou fora do lugar");
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  assert.ok(await imagensDoRetrato(p) >= 5, "o retrato não voltou a reagir");
+});
+
+test("movimento reduzido: interrompe a abertura do retrato e do nome", async (t) => {
+  const p = await abrir(t, { calmo: false });
+  await p.waitForFunction(() => document.querySelector("#nome").textContent !== "Guilherme\nAugusto");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForTimeout(100);
+  assert.equal(await p.locator("#nome").textContent(), "Guilherme\nAugusto");
+  await retratoPronto(p);
+  assert.equal(await imagensDoRetrato(p), 1, "a abertura continuou");
+  assert.deepEqual(p.erros, []);
+});
+
+test("movimento reduzido: pausa o vídeo que estava tocando", async (t) => {
+  const p = await abrir(t, { calmo: false });
+  const video = p.locator("#demo"), pausado = () => video.evaluate((v) => v.paused);
+  await video.evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
+  await p.waitForFunction(() => !document.querySelector("#demo").paused);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForTimeout(100);
+  assert.equal(await pausado(), true);
+  // Sair e voltar à seção não religa o vídeo sozinho.
+  await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await p.waitForTimeout(200);
+  await video.evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
+  await p.waitForTimeout(300);
+  assert.equal(await pausado(), true);
+  assert.equal(await p.locator("#tocar").textContent(), "Reproduzir vídeo");
 });
