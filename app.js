@@ -89,7 +89,7 @@ else {
   };
 
   const desenhar = () => {
-    if (!lado) return 0; // Ainda sem tamanho na tela: o ResizeObserver desenha depois.
+    if (!lado) return; // Ainda sem tamanho na tela: o ResizeObserver desenha depois.
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, tela.width, tela.height);
     ctx.drawImage(parado, 0, 0);
@@ -106,13 +106,14 @@ else {
       ctx.drawImage(letras, p.digito * w, cor * h, w, h, p.x * lx + p.dx * escala, p.y * ly + p.dy * escala, w, h);
     }
     ctx.globalAlpha = 1;
-    return fora.length;
   };
 
   /* Movimento. A posição do mouse define para onde cada partícula quer ir, e uma mola a leva até lá e de volta. */
   let mouse = null, rodando = 0, antes = 0, pronto = false;
+  // Devolve se alguma partícula ainda está a caminho. Com o mouse parado, todas chegam e a animação descansa.
   const mover = (dt) => {
     const alcance = lado * 0.17;
+    let aCaminho = false;
     for (const p of pontos) {
       let alvoX = 0, alvoY = 0;
       if (mouse) {
@@ -131,14 +132,16 @@ else {
       p.dx += p.vx * dt;
       p.dy += p.vy * dt;
       if (!alvoX && !alvoY && Math.abs(p.dx) + Math.abs(p.dy) < 0.25 && Math.abs(p.vx) + Math.abs(p.vy) < 4) p.dx = p.dy = p.vx = p.vy = 0;
+      if (Math.abs(alvoX - p.dx) + Math.abs(alvoY - p.dy) > 0.05 || Math.abs(p.vx) + Math.abs(p.vy) > 0.5) aCaminho = true;
     }
+    return aCaminho;
   };
   const quadroAQuadro = (t) => {
-    let resta = Math.min(t - antes, 48) / 1000;
+    let resta = Math.min(t - antes, 48) / 1000, aCaminho = true;
     antes = t;
-    for (; resta > 0; resta -= 0.008) mover(Math.min(resta, 0.008));
-    const vivos = desenhar();
-    rodando = vivos || mouse || pontos.some((p) => p.vx) ? requestAnimationFrame(quadroAQuadro) : 0;
+    for (; resta > 0; resta -= 0.008) aCaminho = mover(Math.min(resta, 0.008));
+    desenhar();
+    rodando = aCaminho ? requestAnimationFrame(quadroAQuadro) : 0;
   };
   const acordar = () => {
     if (rodando || !pronto || semMovimento) return;
@@ -185,7 +188,7 @@ else {
     lx = tela.width / colunas;
     ly = tela.height / linhas;
     preparar();
-    if (pronto) desenhar();
+    if (pronto) { desenhar(); acordar(); }
   };
   document.fonts.load("800 12px Mono").catch(() => {}).then(() => {
     medir();
@@ -204,7 +207,7 @@ else {
     mouse = local(e);
     acordar();
   });
-  area.addEventListener("pointerleave", () => { if (interagiu) mouse = null; });
+  area.addEventListener("pointerleave", () => { if (interagiu) { mouse = null; acordar(); } });
   quadro.addEventListener("click", (e) => {
     interagiu = true;
     if (e.pointerType === "touch") mouse = null;
