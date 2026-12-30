@@ -8,19 +8,25 @@ export const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp4": "video/mp4", ".txt": "text/plain; charset=utf-8" };
 
 // O caminho relativo mostra se o arquivo fica mesmo dentro da raiz. No Windows, outro disco vira caminho absoluto.
-// Nomes que começam com ponto, como .git e .env, também ficam de fora.
 export function dentroDaRaiz(raiz, arquivo) {
   const partes = relative(raiz, arquivo);
-  return partes !== "" && !isAbsolute(partes) && !partes.split(sep).some((parte) => parte.startsWith("."));
+  return partes !== "" && !isAbsolute(partes) && partes.split(sep)[0] !== "..";
 }
+
+// Nomes que nunca são entregues, em qualquer pasta e com qualquer final: .git, .gitignore, .env, .env.local...
+// Outros arquivos ocultos, como .well-known/security.txt, continuam permitidos.
+const PRIVADOS = [/^\.(git|env|vercel|npmrc|netrc|ssh|aws)/i, /\.(pem|key)$/i];
+export const privado = (raiz, arquivo) => relative(raiz, arquivo).split(sep).some((parte) => PRIVADOS.some((nome) => nome.test(parte)));
+
+const permitido = (raiz, arquivo) => dentroDaRaiz(raiz, arquivo) && !privado(raiz, arquivo);
 
 async function localizar(url) {
   const caminho = decodeURIComponent(url.split(/[?#]/)[0]);
   const arquivo = resolve(RAIZ, "." + (caminho === "/" ? "/index.html" : caminho));
-  if (!dentroDaRaiz(RAIZ, arquivo)) throw new Error("fora da raiz");
+  if (!permitido(RAIZ, arquivo)) throw new Error("não permitido");
   // Um atalho dentro da pasta pode apontar para fora: vale o destino real.
   const real = await realpath(arquivo);
-  if (!dentroDaRaiz(await realpath(RAIZ), real)) throw new Error("fora da raiz");
+  if (!permitido(await realpath(RAIZ), real)) throw new Error("não permitido");
   return real;
 }
 

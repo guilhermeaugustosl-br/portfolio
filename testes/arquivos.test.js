@@ -7,7 +7,7 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import vm from "node:vm";
-import { dentroDaRaiz, RAIZ, servir } from "./servidor.js";
+import { dentroDaRaiz, privado, RAIZ, servir } from "./servidor.js";
 
 const ler = (nome) => readFileSync(join(RAIZ, nome), "utf8");
 const html = ler("index.html"), css = ler("style.css");
@@ -78,6 +78,10 @@ test("o servidor de testes só entrega arquivos do site", async (t) => {
   assert.ok(!dentroDaRaiz(RAIZ, RAIZ));
   assert.ok(!dentroDaRaiz(RAIZ, dirname(RAIZ)));
   assert.ok(!dentroDaRaiz(join(RAIZ, "site"), join(RAIZ, "site-copia", "x.txt")), "pasta vizinha com nome parecido");
+  for (const nome of [".git/config", ".GIT/config", ".gitignore", ".env", ".env.local", ".env-producao", "assets/.env", ".vercel/project.json", ".npmrc", "chave.pem"])
+    assert.ok(privado(RAIZ, join(RAIZ, nome)), `${nome} deveria ser bloqueado`);
+  for (const nome of [".well-known/security.txt", "..nota.txt", ".oculto/a.js", "assets/icone.svg"])
+    assert.ok(dentroDaRaiz(RAIZ, join(RAIZ, nome)) && !privado(RAIZ, join(RAIZ, nome)), `${nome} deveria ser permitido`);
 
   // Um arquivo que existe de verdade fora da raiz: se o servidor deixar escapar, a resposta é 200.
   const fora = mkdtempSync(join(tmpdir(), "portfolio-"));

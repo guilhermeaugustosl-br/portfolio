@@ -25,7 +25,7 @@ npm run navegador    # só o navegador
 | --- | --- |
 | `arquivos.test.js` | Sintaxe do JavaScript, grade do retrato, ordem dos scripts, arquivos e links internos, ausência de telefone, pasta de testes fora do site, servidor de testes, política de segurança |
 | `navegador.test.js` | Abertura sem erros, simulador, menu, cinco larguras de tela, celular deitado, acessibilidade, teclado e movimento reduzido |
-| `servidor.js` | Não é teste. Serve o site com os cabeçalhos do `vercel.json` e recusa caminhos fora da pasta |
+| `servidor.js` | Não é teste. Serve o site com os cabeçalhos do `vercel.json` e recusa caminhos fora da pasta e nomes privados, como `.git` e `.env` |
 
 O teste de telefone lê todos os arquivos de texto rastreados pelo Git, menos o `package-lock.json`. Por isso ele precisa de um clone do repositório, e não do arquivo ZIP. O de movimento reduzido compara o que está desenhado no retrato enquanto o mouse passa por ele.
 
