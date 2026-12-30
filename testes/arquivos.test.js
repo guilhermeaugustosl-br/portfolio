@@ -43,12 +43,30 @@ test("todo link interno aponta para uma seção que existe", () => {
   assert.deepEqual(links.filter((l) => !ids.has(l)), []);
 });
 
+// Formatos brasileiros: links de ligação e WhatsApp, celular com ou sem DDD e telefone fixo com DDD.
+const TELEFONES = [
+  /tel:\s*\+?\d/i,
+  /(?:wa\.me\/|whatsapp\.com\/send\S*phone=)\+?\d/i,
+  /(?<![\w.])(?:\+?55[ .-]?)?\(?\d{2}\)?[ .-]?9[ .-]?\d{4}[ .-]?\d{4}(?!\w)/,
+  /(?<![\w.])9\d{4}[ .-]\d{4}(?!\w)/,
+  /(?:\(\d{2}\) ?|\+55[ .-]?\d{2}[ .-]?|(?<![\w.])\d{2}[ .-])[2-5]\d{3}[ .-]?\d{4}(?!\w)/,
+];
+const temTelefone = (texto) => TELEFONES.some((formato) => formato.test(texto));
+
 test("nenhum número de telefone foi publicado", () => {
-  for (const nome of ["index.html", "app.js", "README.md"]) {
-    const texto = ler(nome);
-    assert.doesNotMatch(texto, /tel:|wa\.me/i, nome);
-    assert.doesNotMatch(texto, /\(?\b\d{2}\)?[ .-]?9\d{4}[ .-]?\d{4}\b/, nome);
-  }
+  // Os números são fictícios e montados em partes, para este arquivo passar na própria conferência.
+  const [pais, ddd, a, b, fixo] = ["55", "11", "91234", "5678", "3456"];
+  for (const exemplo of [`(${ddd}) ${a}-${b}`, `${ddd}${a}${b}`, `+${pais} ${ddd} ${a} ${b}`, `${pais}${ddd}${a}${b}`, `${ddd} 9 1234-${b}`, `${a}-${b}`, `(${ddd}) ${fixo}-${b}`, `tel:+${pais}${ddd}`, `wa.me/${pais}${ddd}`])
+    assert.ok(temTelefone(exemplo), `o teste deixou passar o formato ${exemplo}`);
+
+  // Só o que o Git rastreia: backups, node_modules e arquivos ignorados não entram. Arquivo com byte nulo é binário.
+  const rastreados = execFileSync("git", ["-C", RAIZ, "ls-files", "-z"], { encoding: "utf8" }).split("\0")
+    .filter((nome) => nome && !nome.endsWith("package-lock.json") && existsSync(join(RAIZ, nome)));
+  const textos = rastreados.filter((nome) => !readFileSync(join(RAIZ, nome)).includes(0));
+  for (const nome of ["index.html", "app.js", "style.css", "README.md", "creditos.txt", "vercel.json", "assets/icone.svg"])
+    assert.ok(textos.includes(nome), `${nome} não foi conferido`);
+  // Mostra só o nome do arquivo, para o número não aparecer no resultado.
+  assert.deepEqual(textos.filter((nome) => temTelefone(ler(nome))), []);
 });
 
 test("o servidor de testes só entrega arquivos do site", async (t) => {
