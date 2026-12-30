@@ -3,8 +3,11 @@ const $ = (seletor) => document.querySelector(seletor);
 const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Retrato: cada caractere vem da apresentação abaixo, convertida para hexadecimal.
-   Parado, ele é uma imagem pronta. Com o mouse por cima, cada caractere vira uma partícula que desvia e volta. */
-{
+   Parado, ele é uma imagem pronta. Com o mouse por cima, cada caractere vira uma partícula que desvia e volta.
+   A grade vem de retrato.js. Se ela não carregar, o retrato fica invisível, mas guarda o lugar:
+   no celular, é ele que afasta o nome do menu. O resto da página continua funcionando. */
+if (typeof RETRATO === "undefined") $("#retrato").style.visibility = "hidden";
+else {
   const BIO =
     "Oi! Sou o Guilherme, estudante de Segurança da Informação e Defesa Cibernética. " +
     "Enquanto estudo como proteger sistemas, construo produtos digitais usando IA, e o primeiro já está no ar. " +
