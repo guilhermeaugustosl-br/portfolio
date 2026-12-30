@@ -491,3 +491,41 @@ test("retrato: descansa com o mouse parado e volta a reagir quando ele se move o
   assert.equal(await foto(), inteiro, "o retrato ficou aberto depois que o mouse saiu");
   assert.deepEqual(p.erros, []);
 });
+
+test("abertura: o retrato é escrito aos poucos e termina igual, mesmo se for interrompido", async (t) => {
+  // O teste passa os quadros à mão, para o resultado não depender da velocidade do computador.
+  const manual = async () => {
+    const p = await abrir(t, { calmo: false });
+    await p.addInitScript(() => {
+      let fila = [];
+      window.escritos = 0;
+      window.requestAnimationFrame = (f) => fila.push(f);
+      window.passo = (t) => { const agora = fila; fila = []; window.escritos = 0; agora.forEach((f) => f(t)); return window.escritos; };
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (...a) { window.escritos++; return original.apply(this, a); };
+    });
+    await p.reload({ waitUntil: "load" });
+    // O retrato só fica do tamanho da área depois que a fonte carrega.
+    await p.waitForFunction(() => document.querySelector("#hex").width !== 300);
+    return p;
+  };
+  const foto = (p) => p.locator("#hex").evaluate((c) => c.toDataURL());
+  const calmo = await abrir(t);
+  await retratoPronto(calmo);
+  const inteiro = await foto(calmo);
+  const total = await calmo.evaluate(() => RETRATO.brilho.join("").replaceAll("0", "").length);
+
+  const p = await manual();
+  // São 1,3 s de abertura. O quadro seguinte já começa o passeio pelo rosto.
+  const porQuadro = await p.evaluate(() => Array.from({ length: 83 }, (_, i) => window.passo(1000 + i * 16)));
+  assert.ok(Math.max(...porQuadro) < total * 0.4, `um quadro escreveu ${Math.max(...porQuadro)} de ${total} caracteres`);
+  assert.ok(await foto(p) === inteiro, "a abertura terminou com um retrato diferente");
+
+  const q = await manual();
+  await q.evaluate(() => { for (let i = 0; i < 30; i++) window.passo(1000 + i * 16); });
+  assert.ok(await foto(q) !== inteiro, "a abertura já tinha acabado");
+  await q.emulateMedia({ reducedMotion: "reduce" });
+  await q.waitForTimeout(100);
+  assert.ok(await foto(q) === inteiro, "a interrupção deixou o retrato incompleto");
+  assert.deepEqual([...p.erros, ...q.erros], []);
+});
