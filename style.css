@@ -336,8 +336,21 @@ body>footer a{display:inline-flex;align-items:center;min-height:44px}
   .exp{grid-template-columns:minmax(0,1fr);min-height:0}
   .ver{border-radius:0 0 6px 6px}
 }
+/* Tela baixa, como o celular deitado: o veredito fica no alto do cartão enquanto a pessoa rola as barreiras. */
+@media(min-width:761px) and (max-height:700px){
+  .laudo{--folga:clamp(20px,2.2vw,30px);align-self:stretch;align-content:start}
+  .veredito{position:sticky;top:60px;z-index:1;margin:calc(var(--folga)*-1) calc(var(--folga)*-1) -14px;padding:var(--folga) var(--folga) 14px;border-radius:6px 6px 0 0;background:inherit}
+}
 @media(max-width:760px){
-  .simulador{grid-template-columns:minmax(0,1fr);grid-template-areas:"ataques" "laudo" "defesa"}
+  /* Em uma coluna, só o veredito acompanha: o cartão inteiro cobriria as barreiras.
+     Com display:contents, ele fica preso ao simulador, e cada parte do cartão leva um pedaço do fundo. */
+  .simulador{display:block}
+  .laudo{display:contents}
+  .laudo>*{background:#0f3a20;padding:0 20px 14px;transition:background .2s}
+  .laudo.caiu>*{background:#5a160a}
+  .veredito{position:sticky;top:60px;z-index:1;margin-top:clamp(24px,3vw,48px);padding-top:20px;border-radius:6px 6px 0 0}
+  .laudo dl{margin:0 0 clamp(24px,3vw,48px);padding:6px 20px 20px;border-radius:0 0 6px 6px}
+  .defesa button{scroll-margin-top:92px}
 }
 @media(max-width:600px){
   .quem{display:grid;grid-template-columns:1fr 1fr}
