@@ -310,6 +310,8 @@ body>footer a{display:inline-flex;align-items:center;min-height:44px}
   .linha li{min-height:0}
 }
 @media(max-width:860px){
+  /* O menu fica fixo embaixo: ao receber foco, um item para acima dele, com folga para o contorno. */
+  html{scroll-padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
   .secoes{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#0c2116;padding-bottom:env(safe-area-inset-bottom)}
   .secoes a{justify-content:center;min-height:58px;padding:0 2px;font-size:clamp(13px,3.9vw,16px)}
