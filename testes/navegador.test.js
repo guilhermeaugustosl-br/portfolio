@@ -296,6 +296,7 @@ test("movimento reduzido: pausa o vídeo que estava tocando", async (t) => {
   const p = await abrir(t, { calmo: false });
   const video = p.locator("#demo"), pausado = () => video.evaluate((v) => v.paused);
   await video.evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
+  await p.locator("#tocar").click();
   await p.waitForFunction(() => !document.querySelector("#demo").paused);
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.waitForTimeout(100);
@@ -413,3 +414,36 @@ test("cursos: a página e o terminal citam o de sistemas operacionais, e os de l
   await p.keyboard.press("Enter");
   assert.match(await p.locator("#saida").textContent(), /Redes, Hardware e Sistemas Operacionais \(Cisco\)/);
 });
+
+for (const [largura, arquivo] of [[1280, "demo-4k.mp4"], [390, "demo-1080.mp4"]]) {
+  test(`vídeo: não baixa nada até a pessoa pedir, com ${largura}px`, async (t) => {
+    const p = await abrir(t, { largura, calmo: false }), pedidos = [];
+    p.on("request", (r) => { if (r.url().endsWith(".mp4")) pedidos.push(r.url()); });
+    await p.reload({ waitUntil: "load" });
+    const video = p.locator("#demo"), pausado = () => video.evaluate((v) => v.paused);
+    const mostrar = () => video.evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
+    await mostrar();
+    await p.waitForTimeout(500);
+    assert.deepEqual(pedidos, []);
+    assert.equal(await pausado(), true);
+    await p.locator("#tocar").click();
+    await p.waitForFunction(() => document.querySelector("#demo").currentTime > 0.2);
+    assert.ok(pedidos.length > 0 && pedidos.every((u) => u.endsWith(arquivo)), pedidos.join());
+    // Fora da tela, pausa. Na volta, continua, porque a pessoa já tinha pedido.
+    await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await p.waitForFunction(() => document.querySelector("#demo").paused);
+    await mostrar();
+    await p.waitForFunction(() => !document.querySelector("#demo").paused);
+    assert.deepEqual(p.erros, []);
+  });
+}
+
+for (const calmo of [false, true]) {
+  test(`vídeo: a cena escolhida abre mesmo antes de ele ter baixado${calmo ? ", sem tocar com movimento reduzido" : ""}`, async (t) => {
+    const p = await abrir(t, { calmo }), cena = p.getByRole("button", { name: "Ver a vitória" });
+    await cena.click();
+    await p.waitForFunction(() => document.querySelector("#demo").currentTime >= 8.6);
+    await p.waitForFunction(() => document.querySelectorAll(".cenas button")[2].getAttribute("aria-pressed") === "true");
+    assert.equal(await p.locator("#demo").evaluate((v) => v.paused), calmo);
+  });
+}

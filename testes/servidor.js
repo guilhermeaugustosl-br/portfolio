@@ -38,7 +38,12 @@ export async function servir() {
       const corpo = await readFile(arquivo);
       for (const { key, value } of headers) res.setHeader(key, value);
       res.setHeader("Content-Type", TIPOS[extname(arquivo)] ?? "application/octet-stream");
-      res.end(corpo);
+      // Pedido de um trecho, como os navegadores fazem com vídeo.
+      const trecho = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
+      if (!trecho) return res.end(corpo);
+      const inicio = Number(trecho[1]), fim = Math.min(Number(trecho[2] || Infinity), corpo.length - 1);
+      res.writeHead(206, { "Accept-Ranges": "bytes", "Content-Range": `bytes ${inicio}-${fim}/${corpo.length}`, "Content-Length": fim - inicio + 1 });
+      res.end(corpo.subarray(inicio, fim + 1));
     } catch { res.writeHead(404).end(); }
   });
   await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));

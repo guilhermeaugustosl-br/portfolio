@@ -288,10 +288,10 @@ if (!semMovimento) {
   });
 }
 
-/* Vídeo: toca só quando aparece na tela e sempre pode ser pausado. */
+/* Vídeo: só baixa e toca quando a pessoa pede. Fora da tela, pausa; na volta, continua de onde estava. */
 {
   const video = $("#demo"), botao = $("#tocar");
-  let pausadoPelaPessoa = semMovimento;
+  let pausadoPelaPessoa = true;
   const rotulo = () => { botao.textContent = video.paused ? "Reproduzir vídeo" : "Pausar vídeo"; };
   video.addEventListener("play", rotulo);
   video.addEventListener("pause", rotulo);
@@ -301,12 +301,22 @@ if (!semMovimento) {
   });
   // Cada botão leva o vídeo ao começo de uma cena.
   const CENAS = [["Marcar horário", 0], ["Sortear times", 3.9], ["Ver a vitória", 8.6], ["Conferir o ranking", 12]];
+  let destino;
+  const irPara = (segundo) => {
+    if (video.readyState) { video.currentTime = segundo; return; }
+    // Antes do primeiro pedido nada foi baixado: espera o vídeo abrir para mudar de cena.
+    if (destino === undefined) {
+      video.addEventListener("loadedmetadata", () => { video.currentTime = destino; }, { once: true });
+      if (video.networkState !== video.NETWORK_LOADING) { video.preload = "metadata"; video.load(); }
+    }
+    destino = segundo;
+  };
   const botoes = CENAS.map(([nome, segundo]) => {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = nome;
     b.addEventListener("click", () => {
-      video.currentTime = segundo + 0.01;
+      irPara(segundo + 0.01);
       if (!semMovimento) { pausadoPelaPessoa = false; video.play().catch(() => {}); }
     });
     $(".cenas").append(b);
