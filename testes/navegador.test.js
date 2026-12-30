@@ -392,9 +392,9 @@ test("laboratórios: são dois, separados, e cada um avisa que é da graduação
   assert.doesNotMatch(labs[1], /escritório/);
 });
 
-test("Linux: o texto só afirma o que foi feito na graduação", async (t) => {
+test("Linux: o texto cita a prática de permissões sem dizer que foi na graduação", async (t) => {
   const uso = await (await abrir(t)).locator("#exp-permissao .uso").textContent();
-  assert.equal(uso, "Na graduação, instalei um Ubuntu Server em uma máquina virtual e verifiquei a rede pelo terminal.");
+  assert.equal(uso, "Já pratiquei permissões de arquivos no Linux. Na graduação, instalei um Ubuntu Server em uma máquina virtual e verifiquei a rede pelo terminal.");
 });
 
 test("CCI: aparece nos três cargos, com os períodos certos, e nunca na seção de riscos", async (t) => {
