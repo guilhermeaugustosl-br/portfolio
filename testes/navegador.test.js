@@ -25,12 +25,25 @@ async function abrir(t, { largura = 1280, altura = 800, calmo = true, bloquear }
 }
 const veredito = (p) => p.locator(".veredito").textContent();
 const ataque = (p, i) => p.locator(".quem button").nth(i).click();
-// Conta em quantos quadros o retrato foi redesenhado durante 1 segundo.
-const quadros = (p) => p.evaluate(() => new Promise((ok) => {
-  const ctx = document.querySelector("#hex").getContext("2d"), original = ctx.clearRect, vistos = new Set();
-  ctx.clearRect = function (...a) { vistos.add(document.timeline.currentTime); return original.apply(this, a); };
-  setTimeout(() => { delete ctx.clearRect; ok(vistos.size); }, 1000);
-}));
+// Fotografa o retrato enquanto o mouse passa por ele e devolve quantas imagens diferentes apareceram.
+// 1 quer dizer parado. Compara o que está desenhado, sem depender de como o código desenha.
+async function imagensDoRetrato(p) {
+  const tela = p.locator("#hex"), caixa = await tela.boundingBox();
+  const vistas = new Set();
+  for (let i = 0; i <= 8; i++) {
+    await p.mouse.move(caixa.x + caixa.width * (0.2 + 0.07 * i), caixa.y + caixa.height * 0.4);
+    await p.waitForTimeout(100);
+    vistas.add(await tela.evaluate((c) => c.toDataURL()));
+  }
+  return vistas.size;
+}
+// Espera o retrato aparecer: uma tela vazia também ficaria "parada".
+const retratoPronto = (p) => p.waitForFunction(() => {
+  const c = document.querySelector("#hex"), { data } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+  let pintados = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i]) pintados++;
+  return pintados > data.length / 4 * 0.05;
+});
 
 test("a página abre sem erro e monta as partes interativas", async (t) => {
   const p = await abrir(t);
@@ -133,19 +146,25 @@ test("teclado: as setas trocam as abas dos experimentos", async (t) => {
   assert.ok(await p.locator("#exp-senha").isVisible());
 });
 
+test("retrato: reage ao mouse quando o movimento é permitido", async (t) => {
+  const p = await abrir(t, { calmo: false });
+  await retratoPronto(p);
+  await p.waitForTimeout(1500);
+  const n = await imagensDoRetrato(p);
+  assert.ok(n >= 5, `só ${n} imagens diferentes em 9`);
+});
+
 test("movimento reduzido: o retrato fica parado com o mouse em cima", async (t) => {
   const p = await abrir(t);
-  await p.waitForTimeout(500);
-  await p.locator("#hex").hover();
-  assert.ok(await quadros(p) <= 2);
+  await retratoPronto(p);
+  assert.equal(await imagensDoRetrato(p), 1);
 });
 
 test("movimento reduzido: vale também quando é ligado durante a visita", { todo: "problema 15" }, async (t) => {
   const p = await abrir(t, { calmo: false });
-  await p.waitForTimeout(3000);
+  await retratoPronto(p);
+  await p.waitForTimeout(1500);
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.locator("#hex").hover();
   await p.waitForTimeout(500);
-  const n = await quadros(p);
-  assert.ok(n <= 2, `${n} quadros em 1 segundo`);
+  assert.equal(await imagensDoRetrato(p), 1, "o retrato continuou se movendo");
 });
