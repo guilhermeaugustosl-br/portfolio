@@ -31,7 +31,7 @@ O teste de telefone lê todos os arquivos de texto rastreados pelo Git, menos o 
 
 ## Fora do site publicado
 
-O `.vercelignore` exclui `/testes`, e um teste reprova se essa regra sumir. Para conferir o resultado sem publicar nada, em uma cópia descartável do projeto:
+O `.vercelignore` exclui `/testes`, e um teste reprova se essa regra sumir. Para conferir o resultado sem publicar nada, em uma cópia descartável do projeto (no Windows, use o Git Bash):
 
 ```bash
 mkdir .vercel
@@ -65,5 +65,6 @@ Ao corrigir um deles, apague o `{ todo: "problema N" }` do teste. A partir daí,
 - Só o Chromium é usado. Safari e Firefox precisam de conferência manual.
 - As telas são simuladas. Não substituem um celular de verdade nem um leitor de tela.
 - A verificação automática de acessibilidade encontra só uma parte dos problemas.
+- No Windows, criar link simbólico exige o Modo de Desenvolvedor ou um terminal de administrador. Sem isso, o teste do link aparece como pulado, com o aviso “NÃO VERIFICADO”: a proteção não foi conferida naquela máquina.
 - O teste de telefone não lê imagens, vídeos nem o histórico do Git.
 - Links externos e o site publicado não são testados.

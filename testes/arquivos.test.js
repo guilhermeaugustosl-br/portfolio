@@ -2,10 +2,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import vm from "node:vm";
 import { dentroDaRaiz, privado, RAIZ, servir } from "./servidor.js";
 
@@ -97,6 +97,35 @@ test("o servidor de testes só entrega arquivos do site", async (t) => {
   assert.equal(await pedir("/assets/icone.svg?v=1"), 200);
   for (const path of [fuga, fuga.replaceAll("..", "%2e%2e"), fuga.replaceAll("../", "..%2f"), "/assets/.." + fuga, "/../", "/.gitignore", "/.git/HEAD", "/%", "/%00"])
     assert.equal(await pedir(path), 404, path);
+});
+
+test("o servidor de testes não segue link simbólico para fora do site", async (t) => {
+  const conteudo = "conteúdo fictício, fora do site";
+  const fora = mkdtempSync(join(tmpdir(), "portfolio-link-"));
+  const nome = `${basename(fora)}.txt`, link = join(RAIZ, nome);
+  let site;
+  try {
+    writeFileSync(join(fora, "ficticio.txt"), conteudo);
+    try {
+      symlinkSync(join(fora, "ficticio.txt"), link, "file");
+    } catch (erro) {
+      // No Windows, criar link exige o Modo de Desenvolvedor ou um terminal de administrador.
+      // O teste aparece como pulado, e não como aprovado. Qualquer outro erro reprova.
+      if (!["EPERM", "EACCES", "ENOSYS", "ENOTSUP"].includes(erro.code)) throw erro;
+      return t.skip(`NÃO VERIFICADO: o sistema não permitiu criar o link simbólico (${erro.code})`);
+    }
+    // O link funciona: sem isto, um link quebrado também daria 404.
+    assert.equal(readFileSync(link, "utf8"), conteudo);
+
+    site = await servir();
+    assert.equal((await fetch(site.url + "style.css")).status, 200);
+    const resposta = await fetch(site.url + nome);
+    assert.equal(resposta.status, 404);
+    assert.equal(await resposta.text(), "");
+  } finally {
+    // rmSync apaga o link, e não o arquivo para onde ele aponta.
+    try { site?.fechar(); rmSync(link, { force: true }); } finally { rmSync(fora, { recursive: true, force: true }); }
+  }
 });
 
 test("a política de segurança só aceita arquivos do próprio site", () => {
