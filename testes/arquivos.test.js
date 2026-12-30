@@ -69,6 +69,10 @@ test("nenhum número de telefone foi publicado", () => {
   assert.deepEqual(textos.filter((nome) => temTelefone(ler(nome))), []);
 });
 
+test("a pasta de testes fica fora do site publicado", () => {
+  assert.ok(ler(".vercelignore").split(/\r?\n/).includes("/testes"));
+});
+
 test("o servidor de testes só entrega arquivos do site", async (t) => {
   assert.ok(dentroDaRaiz(RAIZ, join(RAIZ, "assets", "icone.svg")));
   assert.ok(!dentroDaRaiz(RAIZ, RAIZ));
