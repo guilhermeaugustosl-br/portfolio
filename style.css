@@ -391,3 +391,44 @@ body>footer a{display:inline-flex;align-items:center;min-height:44px}
 }
 @media(max-width:380px){.marca{font-size:15px}.perfis a{padding:0 6px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Alto contraste do Windows: o sistema troca as cores e apaga os fundos. O que só o fundo dizia passa a usar as cores do sistema. */
+@media(forced-colors:active){
+  button{border:1px solid ButtonText!important}
+  /* Estes botões cobrem uma área maior e não têm fundo próprio. */
+  .portas button,.trilhas button{border:0!important;background:transparent;forced-color-adjust:none}
+  .portas button,.portas button *{color:CanvasText!important}
+  button[aria-pressed=true],button[aria-selected=true],.b-rede,mark{background:Highlight!important;color:HighlightText!important;forced-color-adjust:none}
+  .secoes a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+  .laudo,.exp,.terminal,.caso,.linha li,.datas{border:1px solid CanvasText}
+  .riscos{background:Canvas}
+
+  /* Chaves do simulador: a posição e o preenchimento mostram ligada ou desligada. */
+  .chave{background:Canvas!important;outline:2px solid CanvasText;outline-offset:-2px}
+  .chave::after{background:CanvasText}
+  [aria-checked=true]>.chave{background:Highlight!important}
+  [aria-checked=true]>.chave::after{background:HighlightText}
+
+  /* Caminho do ataque: linha grossa por onde ele passou, fina no resto; quadrado na barreira que segurou. */
+  .portas li::before{left:10px;width:1px;background:CanvasText}
+  .portas li:is(.desvio,.passou,.aberta,.registrou,.segurou)::before{left:9px;width:4px;background:CanvasText}
+  .portas li:is(.passou,.aberta,.registrou,.segurou)::after{background:CanvasText}
+  .portas li.segurou::before{bottom:50%}
+
+  /* Linha do tempo: trabalho e estudo na cor do texto, produtos na cor de destaque, tracejado para o que vem. */
+  .trilhas li::before,.cores li::before{forced-color-adjust:none}
+  .trilhas li::before{background:Canvas;border:2px solid CanvasText}
+  .trilhas :is(.t-curso,.t-hub,.t-meta)::before{border:0}
+  .trilhas .t-lider::before,.cores li::before{background:CanvasText}
+  .trilhas .t-curso::before{background:linear-gradient(90deg,CanvasText calc(9/45*100%),transparent calc(9/45*100%)),repeating-linear-gradient(90deg,CanvasText 0 10px,transparent 10px 16px)}
+  .trilhas .t-hub::before{background:linear-gradient(90deg,Highlight calc(4/40*100%),transparent calc(4/40*100%)),repeating-linear-gradient(90deg,Highlight 0 10px,transparent 10px 16px)}
+  .trilhas .t-meta::before{background:repeating-linear-gradient(90deg,CanvasText 0 10px,transparent 10px 16px,Highlight 16px 26px,transparent 26px 32px)}
+  .cores .c-ambar::before{background:Highlight}
+  .cores .c-meta::before{background:repeating-linear-gradient(90deg,CanvasText 0 5px,transparent 5px 7px,Highlight 7px 12px,transparent 12px 14px)}
+
+  /* Sub-rede: os bits do equipamento ficam invertidos, para não se confundirem com os da rede. */
+  .b-host{background:CanvasText;color:Canvas;forced-color-adjust:none}
+}
+@media(forced-colors:active) and (max-width:760px){
+  .veredito{border-bottom:1px solid CanvasText}
+}
