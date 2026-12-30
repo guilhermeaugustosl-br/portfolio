@@ -92,14 +92,30 @@ test("simulador: a barreira segura, desligada deixa passar e religada volta a se
   assert.ok(mudaram >= 6, `só ${mudaram} ataques foram barrados`);
 });
 
-test("simulador: no celular, o resultado aparece junto da barreira", { todo: "problema 3" }, async (t) => {
-  const p = await abrir(t, { largura: 390, altura: 812 });
-  const chave = p.locator(".portas button").nth(4);
-  await chave.evaluate((e) => e.scrollIntoView({ block: "center" }));
-  await chave.click();
-  const caixa = await p.locator(".veredito").boundingBox();
-  assert.ok(caixa.y >= 0 && caixa.y + caixa.height <= 812, `resultado em y=${Math.round(caixa.y)}`);
-});
+for (const [largura, altura] of [[390, 667], [390, 812], [812, 375]]) {
+  test(`simulador: o resultado acompanha as barreiras em ${largura} x ${altura}`, async (t) => {
+    const p = await abrir(t, { largura, altura });
+    const chaves = await p.locator(".portas button").all(), menu = await p.locator(".secoes").boundingBox();
+    const conferir = async (nome) => {
+      const v = await p.locator(".veredito").boundingBox(), c = await p.locator(":focus").boundingBox();
+      assert.ok(v.y >= 59 && v.y + v.height <= menu.y, `${nome}: resultado de ${Math.round(v.y)} a ${Math.round(v.y + v.height)}`);
+      const lado = v.x + v.width <= c.x || c.x + c.width <= v.x;
+      assert.ok(lado || c.y >= v.y + v.height, `${nome}: o resultado cobre a barreira`);
+    };
+    for (const chave of chaves) {
+      const nome = await chave.getAttribute("aria-label");
+      await chave.evaluate((e) => e.scrollIntoView({ block: "center" }));
+      await chave.click();
+      await conferir(nome);
+      await chave.click();
+    }
+    // De baixo para cima pelo teclado, a barreira em foco para abaixo do resultado.
+    for (let i = chaves.length - 2; i >= 0; i--) {
+      await p.keyboard.press("Shift+Tab");
+      await conferir(`Shift+Tab ${i}`);
+    }
+  });
+}
 
 test("menu: cada link leva à sua seção e fica marcado", async (t) => {
   const p = await abrir(t);
