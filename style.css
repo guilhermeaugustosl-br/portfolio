@@ -336,6 +336,15 @@ body>footer a{display:inline-flex;align-items:center;min-height:44px}
   .exp{grid-template-columns:minmax(0,1fr);min-height:0}
   .ver{border-radius:0 0 6px 6px}
 }
+/* Celular deitado: a abertura volta a pôr o retrato ao lado do nome, como no computador, no espaço entre o topo e o menu. */
+@media(max-width:860px) and (max-height:500px) and (orientation:landscape){
+  .inicio{--lado:calc(100svh - 118px - env(safe-area-inset-bottom))}
+  .retrato{position:absolute;right:0;width:var(--lado)}
+  .apresentacao{margin-top:0;padding-top:clamp(8px,4svh,16px);gap:clamp(10px,3.6svh,18px)}
+  h1{font-size:clamp(48px,min(9.4vw,17svh),124px)}
+  #frase{font-size:clamp(18px,5.8svh,22px);max-width:min(21em,58vw)}
+  figcaption{top:auto;bottom:12px}
+}
 /* Tela baixa, como o celular deitado: o veredito fica no alto do cartão enquanto a pessoa rola as barreiras. */
 @media(min-width:761px) and (max-height:700px){
   .laudo{--folga:clamp(20px,2.2vw,30px);align-self:stretch;align-content:start}
