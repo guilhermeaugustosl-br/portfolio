@@ -12,6 +12,15 @@ import { dentroDaRaiz, privado, RAIZ, servir } from "./servidor.js";
 const ler = (nome) => readFileSync(join(RAIZ, nome), "utf8");
 const html = ler("index.html"), css = ler("style.css");
 
+// Largura e altura ficam no bloco SOF, depois dos outros blocos do cabeçalho do JPEG.
+function medidasDoJpeg(dados) {
+  assert.equal(dados.readUInt16BE(0), 0xffd8, "a imagem precisa ser JPEG");
+  for (let i = 2; i < dados.length; i += 2 + dados.readUInt16BE(i + 2)) {
+    if ([0xffc0, 0xffc1, 0xffc2].includes(dados.readUInt16BE(i))) return [dados.readUInt16BE(i + 7), dados.readUInt16BE(i + 5)];
+  }
+  assert.fail("JPEG sem medidas");
+}
+
 test("os arquivos JavaScript não têm erro de sintaxe", () => {
   for (const nome of ["app.js", "retrato.js"]) execFileSync(process.execPath, ["--check", join(RAIZ, nome)]);
 });
@@ -50,9 +59,18 @@ test("o compartilhamento usa o endereço oficial e uma imagem que existe", () =>
   assert.equal(meta("twitter:card"), "summary_large_image");
   assert.ok(meta("og:image")?.startsWith(OFICIAL), "a imagem precisa do endereço completo");
   const imagem = readFileSync(join(RAIZ, meta("og:image").slice(OFICIAL.length)));
-  assert.equal(imagem.toString("latin1", 1, 4), "PNG");
-  assert.deepEqual([meta("og:image:width"), meta("og:image:height")], [16, 20].map((i) => String(imagem.readUInt32BE(i))));
+  assert.deepEqual([meta("og:image:width"), meta("og:image:height")], medidasDoJpeg(imagem).map(String));
+  assert.deepEqual(medidasDoJpeg(imagem), [2400, 1260]);
   assert.ok(meta("og:image:alt"));
+  // O WhatsApp pede menos de 600 KB. Acima disso, o link pode aparecer sem imagem.
+  assert.ok(imagem.length < 600_000, `a imagem de compartilhamento tem ${imagem.length} bytes`);
+});
+
+test("nenhum arquivo do site cita uma imagem ou um vídeo que não existe", () => {
+  const citados = ["index.html", "style.css", "app.js", "vercel.json", "README.md", "creditos.txt"]
+    .flatMap((nome) => [...ler(nome).matchAll(/assets\/[\w.-]+\.\w+/g)].map((m) => `${nome}: ${m[0]}`));
+  assert.ok(citados.some((c) => c.endsWith("assets/compartilhar.jpg")));
+  assert.deepEqual(citados.filter((c) => !existsSync(join(RAIZ, c.split(": ")[1]))), []);
 });
 
 test("todo link interno aponta para uma seção que existe", () => {
