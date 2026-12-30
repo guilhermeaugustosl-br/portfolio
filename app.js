@@ -1,6 +1,9 @@
 "use strict";
 const $ = (seletor) => document.querySelector(seletor);
-const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// A pessoa pode pedir menos movimento durante a visita: a preferência vale na hora, não só ao abrir.
+const pedidoDeCalma = matchMedia("(prefers-reduced-motion: reduce)");
+let semMovimento = pedidoDeCalma.matches;
+pedidoDeCalma.addEventListener("change", () => { semMovimento = pedidoDeCalma.matches; });
 
 /* Retrato: cada caractere vem da apresentação abaixo, convertida para hexadecimal.
    Parado, ele é uma imagem pronta. Com o mouse por cima, cada caractere vira uma partícula que desvia e volta.
@@ -157,7 +160,7 @@ else {
   // Depois da leitura, um passeio curto pelo rosto mostra que o retrato reage.
   const passeio = (t0) => {
     const passo = (t) => {
-      if (interagiu) return;
+      if (interagiu || semMovimento) return;
       const p = Math.min(Math.max(t - t0, 0) / 1500, 1), s = p * p * (3 - 2 * p);
       mouse = p < 1 ? { x: lado * (0.2 + 0.62 * s), y: lado * (0.62 - 0.34 * Math.sin(Math.PI * s)) } : null;
       acordar();
@@ -167,6 +170,7 @@ else {
   };
   let inicio = 0;
   const abrir = (t) => {
+    if (pronto) return;
     inicio ||= t;
     const p = Math.min((t - inicio) / DURACAO, 1);
     if (p < 1) { revelar(1 - (1 - p) ** 2); requestAnimationFrame(abrir); return; }
@@ -208,6 +212,17 @@ else {
     espalhar(x, y);
   });
   botao.hidden = semMovimento;
+  pedidoDeCalma.addEventListener("change", () => {
+    botao.hidden = semMovimento;
+    if (!semMovimento || !lado) return;
+    // Para tudo onde estiver, até a abertura, e mostra o retrato inteiro.
+    cancelAnimationFrame(rodando);
+    rodando = 0;
+    mouse = null;
+    for (const p of pontos) p.dx = p.dy = p.vx = p.vy = 0;
+    pronto = true;
+    desenhar();
+  });
   botao.addEventListener("click", () => { interagiu = true; mouse = null; espalhar(lado * 0.5, lado * 0.45); });
 }
 
@@ -218,7 +233,7 @@ if (!semMovimento) {
   let comeco = 0, ultimo = 0;
   const passo = (t) => {
     comeco ||= t;
-    const posicao = ((t - comeco) / 1300) * certo.length;
+    const posicao = semMovimento ? certo.length : ((t - comeco) / 1300) * certo.length;
     if (t - ultimo > 45) {
       ultimo = t;
       alvo.textContent = certo.map((c, i) => (i < posicao || c === "\n" ? c : HEX[(Math.random() * 16) | 0])).join("");
@@ -311,6 +326,7 @@ if (!semMovimento) {
     else video.pause();
   }, { threshold: 0.35 });
   observador.observe(video);
+  pedidoDeCalma.addEventListener("change", () => { if (semMovimento) { pausadoPelaPessoa = true; video.pause(); } });
 }
 
 /* Simulação das barreiras. Cada ataque enfrenta só as barreiras do seu caminho, em ordem.
