@@ -85,10 +85,11 @@ test("o servidor de testes só entrega arquivos do site", async (t) => {
 
   // Um arquivo que existe de verdade fora da raiz: se o servidor deixar escapar, a resposta é 200.
   const fora = mkdtempSync(join(tmpdir(), "portfolio-"));
+  let site;
+  t.after(() => { site?.fechar(); rmSync(fora, { recursive: true, force: true }); });
   writeFileSync(join(fora, "segredo.txt"), "fora do site");
   const fuga = "/" + relative(RAIZ, join(fora, "segredo.txt")).replaceAll("\\", "/");
-  const site = await servir();
-  t.after(() => { site.fechar(); rmSync(fora, { recursive: true }); });
+  site = await servir();
   // Pedido direto, porque fetch e navegador arrumam o ".." antes de enviar.
   const pedir = (path) => new Promise((ok, erro) => {
     request(site.url, { path }, (res) => { res.resume(); ok(res.statusCode); }).on("error", erro).end();
