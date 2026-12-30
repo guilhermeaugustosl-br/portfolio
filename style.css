@@ -197,8 +197,11 @@ dd{margin:4px 0 0}
 .caso :focus-visible,.pessoas :focus-visible{outline-color:#0a5a2a}
 .riscos .nota{font-size:15px;max-width:44ch;color:#b9b5a0;margin-top:28px}
 
-.trilhas{display:grid;gap:10px;margin-top:clamp(36px,5vw,64px);position:relative}
-.trilhas::after{content:"Hoje";position:absolute;top:-30px;bottom:-14px;left:calc(96/132*100%);border-left:2px solid var(--ambar);padding-left:8px;color:var(--ambar);font-weight:700;font-size:16px;line-height:1.2}
+/* --hoje: meses desde janeiro de 2019. O app.js atualiza; 96 vale só sem JavaScript. */
+.trilhas{--hoje:96;display:grid;gap:10px;margin-top:clamp(36px,5vw,64px);position:relative}
+.trilhas::after{content:"Hoje";position:absolute;top:-30px;bottom:-14px;left:calc(var(--hoje)/132*100%);border-left:2px solid var(--ambar);padding-left:8px;color:var(--ambar);font-weight:700;font-size:16px;line-height:1.2}
+/* Perto do fim da linha, "Hoje" passa para o lado esquerdo do traço, para não sair da tela. */
+.trilhas.fim::after{left:auto;right:calc(100% - var(--hoje)/132*100%);border-left:0;border-right:2px solid var(--ambar);padding:0 8px 0 0}
 .trilhas li{--x:calc(var(--de)/132*100%);display:grid;align-items:center;min-height:40px;position:relative}
 .trilhas li::before{content:"";position:absolute;left:var(--x);width:calc((var(--ate) - var(--de))/132*100%);top:0;bottom:0;background:#1d5233;border-radius:3px}
 .trilhas span{position:relative;padding-left:12px;margin-left:var(--x);white-space:nowrap;font-weight:600}
@@ -206,16 +209,16 @@ dd{margin:4px 0 0}
 .trilhas .t-vendas span{margin:0 calc(100% - var(--x)) 0 0;padding:0 12px 0 0;text-align:right}
 .trilhas .t-unicamp span{margin-left:calc(25/132*100%)}
 .trilhas .t-lider::before{background:var(--fosforo)}
-.trilhas .t-curso::before{background:linear-gradient(90deg,var(--fosforo) calc(9/45*100%),transparent calc(9/45*100%)),repeating-linear-gradient(90deg,#1b7a3c 0 10px,transparent 10px 16px)}
-.trilhas .t-hub::before{background:linear-gradient(90deg,var(--ambar) calc(4/40*100%),transparent calc(4/40*100%)),repeating-linear-gradient(90deg,#94661a 0 10px,transparent 10px 16px)}
+.trilhas .t-curso::before{background:linear-gradient(90deg,var(--fosforo) calc((var(--hoje) - 87)/45*100%),transparent calc((var(--hoje) - 87)/45*100%)),repeating-linear-gradient(90deg,#1b7a3c 0 10px,transparent 10px 16px)}
+.trilhas .t-hub::before{background:linear-gradient(90deg,var(--ambar) calc((var(--hoje) - 92)/40*100%),transparent calc((var(--hoje) - 92)/40*100%)),repeating-linear-gradient(90deg,#94661a 0 10px,transparent 10px 16px)}
 .t-unicamp{--de:8;--ate:25}
 .t-monitor{--de:44;--ate:75}
 .t-vendas{--de:62;--ate:73}
 .t-assist{--de:75;--ate:87}
-.t-lider{--de:87;--ate:96}
+.t-lider{--de:87;--ate:var(--hoje)}
 .t-curso{--de:87;--ate:132}
 .t-hub{--de:92;--ate:132}
-.t-meta{--de:97;--ate:132}
+.t-meta{--de:calc(var(--hoje) + 1);--ate:132}
 .trilhas .t-meta{margin-top:14px}
 @media(min-width:861px){.trilhas .t-meta span{padding-right:22px}}
 .trilhas .t-meta::before{background:repeating-linear-gradient(90deg,var(--fosforo) 0 10px,transparent 10px 16px,var(--ambar) 16px 26px,transparent 26px 32px)}
@@ -332,7 +335,7 @@ body>footer a{display:inline-flex;align-items:center;min-height:44px}
   .trilhas li::before{top:26px}
   .trilhas li span,.trilhas .t-vendas span{position:absolute;top:0;font-size:15px;line-height:22px;padding:0}
   .trilhas .t-unicamp span{margin-left:var(--x)}
-  .trilhas .t-monitor span,.trilhas .t-vendas span,.trilhas .t-assist span,.trilhas .t-lider span,.trilhas .t-curso span,.trilhas .t-hub span,.trilhas .t-meta span{right:calc(100% - 96/132*100% + 8px);margin:0;padding:0}
+  .trilhas .t-monitor span,.trilhas .t-vendas span,.trilhas .t-assist span,.trilhas .t-lider span,.trilhas .t-curso span,.trilhas .t-hub span,.trilhas .t-meta span{right:calc(100% - var(--hoje)/132*100% + 8px);margin:0;padding:0}
   .exp{grid-template-columns:minmax(0,1fr);min-height:0}
   .ver{border-radius:0 0 6px 6px}
 }
@@ -420,8 +423,8 @@ body>footer a{display:inline-flex;align-items:center;min-height:44px}
   .trilhas li::before{background:Canvas;border:2px solid CanvasText}
   .trilhas :is(.t-curso,.t-hub,.t-meta)::before{border:0}
   .trilhas .t-lider::before,.cores li::before{background:CanvasText}
-  .trilhas .t-curso::before{background:linear-gradient(90deg,CanvasText calc(9/45*100%),transparent calc(9/45*100%)),repeating-linear-gradient(90deg,CanvasText 0 10px,transparent 10px 16px)}
-  .trilhas .t-hub::before{background:linear-gradient(90deg,Highlight calc(4/40*100%),transparent calc(4/40*100%)),repeating-linear-gradient(90deg,Highlight 0 10px,transparent 10px 16px)}
+  .trilhas .t-curso::before{background:linear-gradient(90deg,CanvasText calc((var(--hoje) - 87)/45*100%),transparent calc((var(--hoje) - 87)/45*100%)),repeating-linear-gradient(90deg,CanvasText 0 10px,transparent 10px 16px)}
+  .trilhas .t-hub::before{background:linear-gradient(90deg,Highlight calc((var(--hoje) - 92)/40*100%),transparent calc((var(--hoje) - 92)/40*100%)),repeating-linear-gradient(90deg,Highlight 0 10px,transparent 10px 16px)}
   .trilhas .t-meta::before{background:repeating-linear-gradient(90deg,CanvasText 0 10px,transparent 10px 16px,Highlight 16px 26px,transparent 26px 32px)}
   .cores .c-ambar::before{background:Highlight}
   .cores .c-meta::before{background:repeating-linear-gradient(90deg,CanvasText 0 5px,transparent 5px 7px,Highlight 7px 12px,transparent 12px 14px)}

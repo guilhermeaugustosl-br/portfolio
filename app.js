@@ -689,6 +689,15 @@ if (!semMovimento) {
   }
 }
 
+/* Linha do tempo: "Hoje" acompanha o calendário de quem visita. O desenho termina em dezembro de 2029. */
+{
+  const trilhas = document.querySelector(".trilhas"), d = new Date();
+  const mes = (d.getFullYear() - 2019) * 12 + d.getMonth() + d.getDate() / 31;
+  const hoje = Math.min(131, Math.max(96, mes));
+  trilhas.style.setProperty("--hoje", hoje.toFixed(2));
+  trilhas.classList.toggle("fim", hoje > 110);
+}
+
 /* Linha do tempo: as datas aparecem com o mouse, com o teclado ou com um toque. */
 {
   const linhas = [...document.querySelectorAll(".trilhas li")];

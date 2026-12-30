@@ -12,13 +12,14 @@ let site, navegador;
 before(async () => { site = await servir(); navegador = await chromium.launch(); });
 after(async () => { await navegador?.close(); site?.fechar(); });
 
-async function abrir(t, { largura = 1280, altura = 800, calmo = true, bloquear, contraste } = {}) {
+async function abrir(t, { largura = 1280, altura = 800, calmo = true, bloquear, contraste, data } = {}) {
   const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, reducedMotion: calmo ? "reduce" : "no-preference", ...(contraste && { forcedColors: "active", colorScheme: contraste }) });
   t.after(() => contexto.close());
   const pagina = await contexto.newPage();
   pagina.erros = [];
   pagina.on("pageerror", (e) => pagina.erros.push(e.message));
   pagina.on("console", (m) => { if (m.type() === "error") pagina.erros.push(m.text()); });
+  if (data) await pagina.clock.setFixedTime(new Date(data));
   if (bloquear) await pagina.route("**/" + bloquear, (r) => r.abort());
   await pagina.goto(site.url, { waitUntil: "load" });
   return pagina;
@@ -340,3 +341,33 @@ for (const contraste of ["dark", "light"]) {
     for (const [i, b] of barras.entries()) assert.notEqual(await foto(b), fotos[i], `barra ${i + 1} não aparece`);
   });
 }
+
+for (const largura of [1280, 390]) {
+  test(`linha do tempo: "Hoje" acompanha a data da visita, com ${largura}px`, async (t) => {
+    // Meses desde janeiro de 2019. Antes de 2027 e depois de 2029, a linha para nas pontas.
+    for (const [data, mes] of [["2020-05-10T12:00", 96], ["2027-07-01T12:00", 102], ["2028-12-31T12:00", 120], ["2035-01-15T12:00", 131]]) {
+      const p = await abrir(t, { largura, data });
+      const m = await p.evaluate(() => {
+        const trilhas = document.querySelector(".trilhas"), caixa = trilhas.getBoundingClientRect(), risco = getComputedStyle(trilhas, "::after");
+        const barra = (nome) => { const b = getComputedStyle(document.querySelector(nome), "::before"); return { inicio: parseFloat(b.left), fim: parseFloat(b.left) + parseFloat(b.width) }; };
+        return {
+          mes: caixa.width / 132,
+          linha: trilhas.matches(".fim") ? caixa.width - parseFloat(risco.right) : parseFloat(risco.left),
+          lider: barra(".t-lider"), meta: barra(".t-meta"), sobra: document.documentElement.scrollWidth - innerWidth,
+          rotulo: caixa.left + parseFloat(risco.left) + parseFloat(risco.width), tela: innerWidth,
+        };
+      });
+      const perto = (a, b, oque) => assert.ok(Math.abs(a - b) < 1.5, `${data}: ${oque} em ${a}, esperado ${b}`);
+      perto(m.linha, mes * m.mes, "linha de hoje");
+      perto(m.lider.fim, m.linha, "fim da barra do cargo atual");
+      perto(m.meta.inicio, m.linha + m.mes, "início da meta");
+      assert.ok(m.rotulo <= m.tela && m.sobra <= 0, `${data}: "Hoje" sai da tela`);
+      assert.deepEqual(p.erros, []);
+    }
+  });
+}
+
+test("textos: nada na página depende de um período que já terá passado", async (t) => {
+  const texto = await (await abrir(t)).locator("main").textContent();
+  assert.doesNotMatch(texto, /(primeiro|segundo|terceiro|quarto|quinto) semestre|em diante|de janeiro a abril/i);
+});
