@@ -371,3 +371,12 @@ test("textos: nada na página depende de um período que já terá passado", asy
   const texto = await (await abrir(t)).locator("main").textContent();
   assert.doesNotMatch(texto, /(primeiro|segundo|terceiro|quarto|quinto) semestre|em diante|de janeiro a abril/i);
 });
+
+test("RESENHA HUB: a página e o terminal avisam que dá para testar sem conta", async (t) => {
+  const p = await abrir(t), TESTE = "https://resenhahub.com.br/#experimente";
+  assert.equal(await p.getByRole("link", { name: "Testar o RESENHA HUB sem conta" }).getAttribute("href"), TESTE);
+  assert.match(await p.locator("#projeto .fatos").textContent(), /simulação aberta, sem conta/);
+  await p.locator(".terminal input").fill("projeto");
+  await p.keyboard.press("Enter");
+  assert.equal(await p.locator(".terminal").getByRole("link", { name: "resenhahub.com.br" }).getAttribute("href"), TESTE);
+});

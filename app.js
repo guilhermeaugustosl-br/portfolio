@@ -720,7 +720,7 @@ if (!semMovimento) {
   const RESPOSTAS = {
     ajuda: ["Comandos: sobre, projeto, seguranca, riscos, historia, futuro, cursos, github, contato, limpar"],
     sobre: ["Guilherme Augusto, de Campinas. Curso Cibersegurança, construo produtos digitais usando IA e sou Líder de Riscos."],
-    projeto: ["RESENHA HUB: organiza partidas de CS2 de uma comunidade, com lobbies, times equilibrados, veto de mapas, agenda e ranking.\n", "https://resenhahub.com.br"],
+    projeto: ["RESENHA HUB: organiza partidas de CS2 de uma comunidade, com lobbies, times equilibrados, veto de mapas, agenda e ranking.\nDá para testar sem conta: ", "https://resenhahub.com.br/#experimente"],
     seguranca: ["No RESENHA HUB: CAPTCHA, limite de login, convite, recusa de senha vazada, dois fatores, papéis de acesso, regras no navegador e no banco, auditoria e cópia diária criptografada.\nPara ver funcionando, suba até a seção Segurança."],
     riscos: ["Identidade: validar primeiro, liberar depois.\nPadrão: procurar a origem.\nPrivilégio: só o acesso necessário.\nResposta: protocolo pronto antes do problema."],
     historia: ["2019  Aprendiz na UNICAMP\n2022  Operador de Monitoramento\n2024  Prospecção e vendas, como autônomo (PJ)\n2025  Assistente de Riscos\n2026  Líder de Riscos, estudante de Cibersegurança e AI Builder, com o RESENHA HUB no ar"],
