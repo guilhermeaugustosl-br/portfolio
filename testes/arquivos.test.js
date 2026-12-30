@@ -37,6 +37,24 @@ test("todo arquivo citado no HTML e no CSS existe", () => {
   assert.deepEqual(citados.filter((c) => !existsSync(join(RAIZ, c))), []);
 });
 
+test("o compartilhamento usa o endereço oficial e uma imagem que existe", () => {
+  const OFICIAL = "https://guilhermeaugustosl.com.br/";
+  const meta = (nome) => html.match(new RegExp(`<meta (?:property|name)="${nome}" content="([^"]*)"`))?.[1];
+  const titulo = html.match(/<title>([^<]*)<\/title>/)[1];
+  // O título precisa dizer mais do que o nome, sem ser cortado nas buscas.
+  assert.match(titulo, /^Guilherme Augusto \| \S/);
+  assert.ok(titulo.length <= 60, `o título tem ${titulo.length} caracteres`);
+  assert.equal(meta("og:title"), titulo);
+  assert.equal(html.match(/<link rel="canonical" href="([^"]*)"/)?.[1], OFICIAL);
+  assert.equal(meta("og:url"), OFICIAL);
+  assert.equal(meta("twitter:card"), "summary_large_image");
+  assert.ok(meta("og:image")?.startsWith(OFICIAL), "a imagem precisa do endereço completo");
+  const imagem = readFileSync(join(RAIZ, meta("og:image").slice(OFICIAL.length)));
+  assert.equal(imagem.toString("latin1", 1, 4), "PNG");
+  assert.deepEqual([meta("og:image:width"), meta("og:image:height")], [16, 20].map((i) => String(imagem.readUInt32BE(i))));
+  assert.ok(meta("og:image:alt"));
+});
+
 test("todo link interno aponta para uma seção que existe", () => {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   const links = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
