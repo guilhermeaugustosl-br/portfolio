@@ -12,8 +12,8 @@ let site, navegador;
 before(async () => { site = await servir(); navegador = await chromium.launch(); });
 after(async () => { await navegador?.close(); site?.fechar(); });
 
-async function abrir(t, { largura = 1280, altura = 800, calmo = true, bloquear } = {}) {
-  const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, reducedMotion: calmo ? "reduce" : "no-preference" });
+async function abrir(t, { largura = 1280, altura = 800, calmo = true, bloquear, contraste } = {}) {
+  const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, reducedMotion: calmo ? "reduce" : "no-preference", ...(contraste && { forcedColors: "active", colorScheme: contraste }) });
   t.after(() => contexto.close());
   const pagina = await contexto.newPage();
   pagina.erros = [];
@@ -307,3 +307,36 @@ test("movimento reduzido: pausa o vídeo que estava tocando", async (t) => {
   assert.equal(await pausado(), true);
   assert.equal(await p.locator("#tocar").textContent(), "Reproduzir vídeo");
 });
+
+for (const contraste of ["dark", "light"]) {
+  test(`alto contraste: nada importante depende só do fundo, em tema ${contraste}`, async (t) => {
+    const p = await abrir(t, { contraste });
+    assert.ok(await p.evaluate(() => matchMedia("(forced-colors: active)").matches));
+    const foto = async (alvo) => (await alvo.screenshot()).toString("base64");
+    // Compara o elemento com e sem o estado: se as fotos forem iguais, a pessoa não vê a diferença.
+    const muda = async (nome, alvo, trocar) => {
+      await alvo.scrollIntoViewIfNeeded();
+      const antes = await foto(alvo);
+      await trocar(alvo);
+      assert.notEqual(await foto(alvo), antes, `${nome}: o estado não aparece`);
+    };
+    const inverter = (atributo) => (alvo) => alvo.evaluate((e, a) => e.setAttribute(a, e.getAttribute(a) !== "true"), atributo);
+    await muda("seção atual no menu", p.locator(".secoes a").nth(1), inverter("aria-current"));
+    await muda("opção da abertura", p.locator(".opcoes button").first(), inverter("aria-pressed"));
+    await muda("cena do vídeo", p.locator(".cenas button").first(), inverter("aria-pressed"));
+    await muda("ataque escolhido", p.locator(".quem button").nth(1), inverter("aria-pressed"));
+    await muda("aba", p.locator(".abas button").nth(1), inverter("aria-selected"));
+    await muda("chave", p.locator(".portas .chave").nth(2), (c) => c.evaluate((e) => e.parentElement.setAttribute("aria-checked", "false")));
+
+    await p.locator("#aba-rede").click();
+    const fundo = (seletor) => p.locator(seletor).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    assert.equal(new Set([await fundo("#bits .b-rede"), await fundo("#bits .b-host"), await fundo("body")]).size, 3, "os bits de rede e de equipamento se confundem");
+
+    // As barras da linha do tempo e da legenda são só fundo: escondê-las precisa mudar a foto.
+    const barras = await p.locator(".trilhas li, .cores li").all(), fotos = [];
+    assert.ok(barras.length > 8);
+    for (const b of barras) fotos.push(await foto(b));
+    await p.evaluate(() => document.styleSheets[0].insertRule(".trilhas li::before,.cores li::before{visibility:hidden!important}", document.styleSheets[0].cssRules.length));
+    for (const [i, b] of barras.entries()) assert.notEqual(await foto(b), fotos[i], `barra ${i + 1} não aparece`);
+  });
+}
