@@ -58,12 +58,22 @@ else {
   };
   const fonte = (c) => { c.font = `800 ${ly * 1.02}px Mono, monospace`; c.textBaseline = "top"; };
 
+  // Desenha a imagem pronta até a linha pedida. A abertura pede aos poucos, para não travar aparelhos lentos.
+  let feitos = 0;
+  const completar = (linha) => {
+    if (feitos === pontos.length || pontos[feitos].y >= linha) return;
+    const c = parado.getContext("2d");
+    fonte(c);
+    for (; feitos < pontos.length && pontos[feitos].y < linha; feitos++) {
+      const p = pontos[feitos];
+      celula(c, p, DIGITOS[p.digito], 0.08 + p.luz * 0.92, true);
+    }
+  };
+
   const preparar = () => {
     parado.width = tela.width;
     parado.height = tela.height;
-    const p = parado.getContext("2d");
-    fonte(p);
-    for (const ponto of pontos) celula(p, ponto, DIGITOS[ponto.digito], 0.08 + ponto.luz * 0.92, true);
+    feitos = 0;
     // Os 16 dígitos em cada cor, já desenhados: mover uma partícula passa a ser copiar um pedacinho de imagem.
     letras.width = Math.ceil(lx * 1.3) * 16;
     letras.height = Math.ceil(ly * 1.2) * CORES.length;
@@ -76,11 +86,16 @@ else {
   };
 
   // Abertura: a leitura desce pelo retrato; o que acabou de chegar aparece embaralhado.
+  // As linhas que já terminaram vêm da imagem pronta, e só as últimas 14 são escritas de novo.
   const revelar = (progresso) => {
+    const frente = progresso * (linhas + 14);
+    completar(frente - 14);
+    ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, tela.width, tela.height);
+    ctx.drawImage(parado, 0, 0);
     fonte(ctx);
-    for (const p of pontos) {
-      const chegou = progresso * (linhas + 14) - p.y;
+    for (let i = feitos; i < pontos.length; i++) {
+      const p = pontos[i], chegou = frente - p.y;
       if (chegou < 0) break;
       const certo = chegou > 14 || chegou > (p.x * 7) % 14;
       celula(ctx, p, DIGITOS[certo ? p.digito : (Math.random() * 16) | 0], certo ? 0.08 + p.luz * 0.92 : 0.5, certo);
@@ -90,6 +105,7 @@ else {
 
   const desenhar = () => {
     if (!lado) return; // Ainda sem tamanho na tela: o ResizeObserver desenha depois.
+    completar(linhas);
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, tela.width, tela.height);
     ctx.drawImage(parado, 0, 0);
