@@ -447,3 +447,47 @@ for (const calmo of [false, true]) {
     assert.equal(await p.locator("#demo").evaluate((v) => v.paused), calmo);
   });
 }
+
+test("retrato: descansa com o mouse parado e volta a reagir quando ele se move ou sai", async (t) => {
+  const p = await abrir(t, { calmo: false });
+  await p.addInitScript(() => {
+    const original = window.requestAnimationFrame;
+    window.quadros = 0;
+    window.requestAnimationFrame = (f) => { window.quadros++; return original.call(window, f); };
+  });
+  await p.reload({ waitUntil: "load" });
+  await retratoPronto(p);
+  const tela = p.locator("#hex"), foto = () => tela.evaluate((c) => c.toDataURL());
+  const quadros = async (ms) => { const n = await p.evaluate(() => window.quadros); await p.waitForTimeout(ms); return (await p.evaluate(() => window.quadros)) - n; };
+  // Espera a abertura e o passeio pelo rosto acabarem.
+  const descansar = async (quando) => {
+    for (let i = 0; i < 25; i++) if (!(await quadros(200))) return;
+    assert.fail(`o retrato não descansou ${quando}`);
+  };
+  await p.waitForTimeout(3000);
+  await descansar("depois da abertura");
+  const inteiro = await foto(), c = await tela.boundingBox();
+
+  await p.mouse.move(c.x + c.width * 0.5, c.y + c.height * 0.4);
+  assert.ok(await quadros(200) > 0, "não reagiu ao mouse");
+  await descansar("com o mouse sobre o rosto");
+  const aberto = await foto();
+  assert.notEqual(aberto, inteiro, "o desvio sumiu quando o mouse parou");
+
+  await p.mouse.move(c.x + c.width * 0.6, c.y + c.height * 0.5);
+  assert.ok(await quadros(200) > 0, "não voltou a reagir");
+  await descansar("depois de mover de novo");
+  assert.notEqual(await foto(), aberto);
+
+  await p.mouse.move(5, 300);
+  await descansar("com o mouse longe do rosto");
+  assert.equal(await foto(), inteiro, "o retrato não se recompôs");
+
+  // Sair da abertura com o retrato já em descanso também precisa recompor o rosto.
+  await p.mouse.move(c.x + c.width * 0.5, c.y + c.height * 0.4);
+  await descansar("antes de sair");
+  await p.locator("#inicio").dispatchEvent("pointerleave");
+  await descansar("depois de sair");
+  assert.equal(await foto(), inteiro, "o retrato ficou aberto depois que o mouse saiu");
+  assert.deepEqual(p.erros, []);
+});
