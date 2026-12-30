@@ -126,6 +126,22 @@ test("menu: cada link leva à sua seção e fica marcado", async (t) => {
 });
 
 // 640 x 400 equivale a uma janela de 1280 x 800 com zoom de 200%.
+for (const [largura, altura] of [[1280, 800], [390, 812]]) {
+  test(`menu: marca só a seção que está na tela em ${largura} x ${altura}`, async (t) => {
+    const p = await abrir(t, { largura, altura });
+    // Riscos e Pessoas não têm item no menu: nelas, nada fica marcado.
+    const esperado = { inicio: [], projeto: ["#projeto"], seguranca: ["#seguranca"], riscos: [], historia: ["#historia"], pessoas: [], futuro: ["#futuro"], contato: ["#contato"] };
+    assert.deepEqual(await p.locator("main > section").evaluateAll((s) => s.map((x) => x.id)), Object.keys(esperado));
+    // Desce e volta: a marca também precisa sair quando a pessoa sobe.
+    for (const id of [...Object.keys(esperado), ...Object.keys(esperado).reverse()]) {
+      await p.locator("#" + id).evaluate((s) => scrollTo({ top: s.getBoundingClientRect().top + scrollY - 60, behavior: "instant" }));
+      await p.waitForTimeout(80);
+      assert.deepEqual(await p.locator(".secoes [aria-current]").evaluateAll((l) => l.map((a) => a.hash)), esperado[id], `em ${id}`);
+    }
+    assert.equal(await p.locator(".secoes a").count(), 5);
+  });
+}
+
 for (const [largura, altura] of [[375, 812], [640, 400], [812, 375], [860, 812], [1280, 800]]) {
   test(`menu: não cobre o item em foco em ${largura} x ${altura}`, async (t) => {
     const p = await abrir(t, { largura, altura });
