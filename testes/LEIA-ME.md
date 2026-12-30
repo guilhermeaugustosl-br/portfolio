@@ -48,11 +48,10 @@ O que iria para o site fica em `.vercel/output/static`. Em 30/12/2026, com a Ver
 
 ## Problemas conhecidos
 
-Dois testes descrevem problemas que ainda não foram corrigidos. Eles rodam sempre, aparecem como `todo` no resultado e não reprovam o conjunto.
+Um teste descreve um problema que ainda não foi corrigido. Ele roda sempre, aparece como `todo` no resultado e não reprova o conjunto.
 
 | Problema | Situação que o teste mostra |
 | --- | --- |
-| 4 | No celular deitado, a frase da abertura não aparece |
 | 15 | O retrato continua se movendo se a pessoa pede menos movimento durante a visita |
 
 Ao corrigir um deles, apague o `{ todo: "problema N" }` do teste. A partir daí, ele reprova se o problema voltar.

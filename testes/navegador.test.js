@@ -167,12 +167,24 @@ for (const [largura, altura] of [[320, 640], [375, 812], [768, 1024], [1280, 800
   });
 }
 
-test("responsividade: no celular deitado, a frase aparece na abertura", { todo: "problema 4" }, async (t) => {
-  const p = await abrir(t, { largura: 812, altura: 375 });
-  const caixa = await p.locator("#frase").boundingBox();
-  const menu = await p.locator(".secoes").boundingBox();
-  assert.ok(caixa.y + caixa.height <= menu.y, `frase termina em ${Math.round(caixa.y + caixa.height)}, menu começa em ${Math.round(menu.y)}`);
-});
+for (const [largura, altura] of [[568, 320], [667, 375], [812, 375], [844, 390]]) {
+  test(`responsividade: a abertura cabe no celular deitado em ${largura} x ${altura}`, async (t) => {
+    const p = await abrir(t, { largura, altura });
+    const topo = await p.locator(".topo").boundingBox(), menu = await p.locator(".secoes").boundingBox();
+    const conferir = async (seletor) => {
+      const c = await p.locator(seletor).boundingBox();
+      assert.ok(c.y >= topo.y + topo.height && c.y + c.height <= menu.y + 1, `${seletor}: de ${Math.round(c.y)} a ${Math.round(c.y + c.height)}, menu em ${Math.round(menu.y)}`);
+    };
+    await conferir("#nome");
+    await conferir(".quadro");
+    // A frase muda conforme a resposta do visitante: todas precisam caber.
+    for (const opcao of [null, ...await p.locator(".opcoes button").all()]) {
+      if (opcao) await opcao.click();
+      await p.evaluate(() => scrollTo(0, 0));
+      await conferir("#frase");
+    }
+  });
+}
 
 for (const largura of [375, 1280]) {
   test(`acessibilidade: nenhuma violação automática em ${largura} px`, async (t) => {
