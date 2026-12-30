@@ -48,11 +48,10 @@ O que iria para o site fica em `.vercel/output/static`. Em 30/12/2026, com a Ver
 
 ## Problemas conhecidos
 
-Quatro testes descrevem problemas que ainda não foram corrigidos. Eles rodam sempre, aparecem como `todo` no resultado e não reprovam o conjunto.
+Três testes descrevem problemas que ainda não foram corrigidos. Eles rodam sempre, aparecem como `todo` no resultado e não reprovam o conjunto.
 
 | Problema | Situação que o teste mostra |
 | --- | --- |
-| 2 | No celular, o menu inferior cobre itens em foco |
 | 3 | No celular, o resultado do simulador fica fora da tela |
 | 4 | No celular deitado, a frase da abertura não aparece |
 | 15 | O retrato continua se movendo se a pessoa pede menos movimento durante a visita |

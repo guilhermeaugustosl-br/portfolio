@@ -109,23 +109,40 @@ test("menu: cada link leva à sua seção e fica marcado", async (t) => {
   }
 });
 
-test("menu: o item em foco não fica escondido atrás dele", { todo: "problema 2" }, async (t) => {
-  const p = await abrir(t, { largura: 375, altura: 812 });
-  const cobertos = [];
-  for (let i = 0; i < 80; i++) {
-    await p.keyboard.press("Tab");
-    const r = await p.evaluate(() => {
-      const e = document.activeElement, menu = document.querySelector(".secoes");
-      if (e === document.body) return "fim";
-      if (menu.contains(e)) return null;
-      const a = e.getBoundingClientRect(), m = menu.getBoundingClientRect();
-      return a.top >= m.top && a.bottom <= m.bottom ? (e.textContent.trim() || e.id).slice(0, 30) : null;
-    });
-    if (r === "fim") break;
-    if (r) cobertos.push(r);
-  }
-  assert.deepEqual(cobertos, []);
-});
+// 640 x 400 equivale a uma janela de 1280 x 800 com zoom de 200%.
+for (const [largura, altura] of [[375, 812], [640, 400], [812, 375], [860, 812], [1280, 800]]) {
+  test(`menu: não cobre o item em foco em ${largura} x ${altura}`, async (t) => {
+    const p = await abrir(t, { largura, altura });
+    const cobertos = [];
+    // Percorre a página inteira com Tab e volta com Shift+Tab.
+    for (const tecla of ["Tab", "Shift+Tab"]) {
+      let paradas = 0;
+      for (; paradas < 150; paradas++) {
+        await p.keyboard.press(tecla);
+        const r = await p.evaluate(() => {
+          const e = document.activeElement;
+          if (e === document.body) return "fim";
+          if (e.closest(".topo, .pular")) return null;
+          const c = e.getBoundingClientRect();
+          const topo = document.querySelector(".topo").getBoundingClientRect().bottom;
+          const menu = document.querySelector(".secoes"), embaixo = getComputedStyle(menu).position === "fixed";
+          const fundo = embaixo ? menu.getBoundingClientRect().top : innerHeight;
+          // O contorno do foco tem 3 px e fica a 3 px do item: também não pode ficar atrás do menu.
+          // Sem o menu, sobra 1 px para arredondamento da rolagem.
+          const contorno = embaixo ? 6 : -1;
+          // Um item maior que o espaço livre não cabe inteiro: basta começar dentro dele.
+          const cabe = c.height + contorno * 2 <= fundo - topo;
+          const visivel = cabe ? c.top - contorno >= topo && c.bottom + contorno <= fundo : c.top < fundo && c.bottom > topo;
+          return visivel ? null : `${(e.getAttribute("aria-label") || e.textContent.trim() || e.id).slice(0, 30)} (${Math.round(c.top)} a ${Math.round(c.bottom)}, livre de ${Math.round(topo)} a ${Math.round(fundo)})`;
+        });
+        if (r === "fim") break;
+        if (r) cobertos.push(`${tecla}: ${r}`);
+      }
+      assert.ok(paradas > 40 && paradas < 150, `${tecla} parou depois de ${paradas} itens`);
+    }
+    assert.deepEqual(cobertos, []);
+  });
+}
 
 for (const [largura, altura] of [[320, 640], [375, 812], [768, 1024], [1280, 800], [1920, 1080]]) {
   test(`responsividade: ${largura} px sem rolagem lateral`, async (t) => {
