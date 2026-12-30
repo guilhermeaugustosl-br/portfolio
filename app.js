@@ -244,19 +244,17 @@ if (!semMovimento) {
   requestAnimationFrame(passo);
 }
 
-/* Menu: marca a seção que está na tela. */
+/* Menu: marca a seção que está na tela. Riscos e Pessoas não têm item, então nelas nada fica marcado. */
 {
   const links = [...document.querySelectorAll(".secoes a")];
-  const secoes = links.map((a) => $(a.getAttribute("href")));
+  const secoes = [...document.querySelectorAll("main > section")];
   let agendado = false;
   const marcar = () => {
     agendado = false;
     const linha = innerHeight * 0.4;
     const fim = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    let atual = -1;
-    secoes.forEach((s, i) => { if (s.getBoundingClientRect().top <= linha) atual = i; });
-    if (fim) atual = secoes.length - 1;
-    links.forEach((a, i) => (i === atual ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+    const atual = fim ? secoes.at(-1) : secoes.findLast((s) => s.getBoundingClientRect().top <= linha);
+    links.forEach((a) => (a.hash === `#${atual?.id}` ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
   };
   addEventListener("scroll", () => { if (!agendado) { agendado = true; requestAnimationFrame(marcar); } }, { passive: true });
   marcar();
