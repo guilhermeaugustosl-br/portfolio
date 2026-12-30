@@ -48,14 +48,31 @@ const retratoPronto = (p) => p.waitForFunction(() => {
 test("a página abre sem erro e monta as partes interativas", async (t) => {
   const p = await abrir(t);
   assert.deepEqual(p.erros, []);
+  assert.ok(await p.locator("#retrato").isVisible());
   assert.ok(await p.locator(".opcoes button").count() > 0);
   assert.equal(await p.locator(".quem button").count(), 8);
   assert.equal(await p.locator(".portas button").count(), 9);
 });
 
-test("o site continua funcionando se retrato.js não carregar", { todo: "problema 1" }, async (t) => {
+test("o site continua funcionando se retrato.js não carregar", async (t) => {
   const p = await abrir(t, { bloquear: "retrato.js" });
+  // O único erro aceito é o do próprio arquivo bloqueado.
+  assert.deepEqual(p.erros.filter((e) => !e.startsWith("Failed to load resource")), []);
+  assert.equal(await p.locator("#retrato").isVisible(), false, "a legenda e o botão do retrato não podem sobrar sozinhos");
+
+  await p.locator(".opcoes button").nth(1).click();
+  assert.equal(await p.locator("#caminho").getAttribute("href"), "#pessoas");
   assert.equal(await p.locator(".quem button").count(), 8);
+  const antes = await veredito(p);
+  await p.getByRole("switch", { name: antes.replace("Parou em: ", ""), exact: true }).click();
+  assert.notEqual(await veredito(p), antes);
+  await p.locator("#aba-rede").click();
+  assert.ok(await p.locator("#exp-rede").isVisible());
+  assert.ok(await p.locator(".atalhos button").count() > 0);
+
+  const celular = await abrir(t, { largura: 390, altura: 844, bloquear: "retrato.js" });
+  const topo = await celular.locator(".topo").boundingBox(), nome = await celular.locator("h1").boundingBox();
+  assert.ok(nome.y >= topo.y + topo.height, "o nome ficou atrás do menu do topo");
 });
 
 test("simulador: a barreira segura, desligada deixa passar e religada volta a segurar", async (t) => {

@@ -48,11 +48,10 @@ O que iria para o site fica em `.vercel/output/static`. Em 30/12/2026, com a Ver
 
 ## Problemas conhecidos
 
-Cinco testes descrevem problemas que ainda não foram corrigidos. Eles rodam sempre, aparecem como `todo` no resultado e não reprovam o conjunto.
+Quatro testes descrevem problemas que ainda não foram corrigidos. Eles rodam sempre, aparecem como `todo` no resultado e não reprovam o conjunto.
 
 | Problema | Situação que o teste mostra |
 | --- | --- |
-| 1 | Sem `retrato.js`, o simulador não é montado |
 | 2 | No celular, o menu inferior cobre itens em foco |
 | 3 | No celular, o resultado do simulador fica fora da tela |
 | 4 | No celular deitado, a frase da abertura não aparece |
