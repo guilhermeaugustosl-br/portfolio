@@ -380,3 +380,36 @@ test("RESENHA HUB: a página e o terminal avisam que dá para testar sem conta",
   await p.keyboard.press("Enter");
   assert.equal(await p.locator(".terminal").getByRole("link", { name: "resenhahub.com.br" }).getAttribute("href"), TESTE);
 });
+
+test("laboratórios: são dois, separados, e cada um avisa que é da graduação, simulado e fictício", async (t) => {
+  const labs = await (await abrir(t)).locator("#seguranca .laboratorio").allTextContents();
+  assert.equal(labs.length, 2);
+  for (const lab of labs) assert.match(lab, /graduação, (também )?em ambiente simulado \(Packet Tracer\) e com uma empresa fictícia/);
+  assert.match(labs[0], /rotas estáticas/);
+  assert.doesNotMatch(labs[0], /VLAN/);
+  assert.match(labs[1], /VLANs/);
+  assert.doesNotMatch(labs[1], /escritório/);
+});
+
+test("Linux: o texto só afirma o que foi feito na graduação", async (t) => {
+  const uso = await (await abrir(t)).locator("#exp-permissao .uso").textContent();
+  assert.equal(uso, "Na graduação, instalei um Ubuntu Server em uma máquina virtual e verifiquei a rede pelo terminal.");
+});
+
+test("CCI: aparece nos três cargos, com os períodos certos, e nunca na seção de riscos", async (t) => {
+  const p = await abrir(t);
+  for (const [id, periodo] of [["monitor", "Set/2022 a abr/2025"], ["assist", "Abr/2025 a abr/2026"], ["lider", "Abr/2026 até hoje"]]) {
+    assert.equal(await p.locator(`#d-${id}`).textContent(), `${periodo}CCI Gerenciamento de Riscos`);
+  }
+  assert.match(await p.locator(".capitulos").textContent(), /Operador de Monitoramento na CCI Gerenciamento de Riscos/);
+  assert.doesNotMatch(await p.locator("#riscos").textContent(), /CCI/);
+});
+
+test("cursos: a página e o terminal citam o de sistemas operacionais, e os de liderança ficam em pessoas", async (t) => {
+  const p = await abrir(t);
+  assert.match(await p.locator("#futuro .listas").textContent(), /Operating Systems Basics/);
+  assert.match(await p.locator("#pessoas").textContent(), /Treinamento de Liderança \(CCI\).*FGV.*Alura/);
+  await p.locator(".terminal input").fill("cursos");
+  await p.keyboard.press("Enter");
+  assert.match(await p.locator("#saida").textContent(), /Redes, Hardware e Sistemas Operacionais \(Cisco\)/);
+});

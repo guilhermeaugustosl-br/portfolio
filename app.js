@@ -725,7 +725,7 @@ if (!semMovimento) {
     riscos: ["Identidade: validar primeiro, liberar depois.\nPadrão: procurar a origem.\nPrivilégio: só o acesso necessário.\nResposta: protocolo pronto antes do problema."],
     historia: ["2019  Aprendiz na UNICAMP\n2022  Operador de Monitoramento\n2024  Prospecção e vendas, como autônomo (PJ)\n2025  Assistente de Riscos\n2026  Líder de Riscos, estudante de Cibersegurança e AI Builder, com o RESENHA HUB no ar"],
     futuro: ["Meta: ser AI Product Engineer, criando produtos com IA dentro deles, como chatbots e agentes, e sabendo protegê-los.\nNo caminho: concluir a graduação em Cibersegurança em 2029 e refazer o Convergência Kids do zero."],
-    cursos: ["Em andamento: Especialista em IA (Alura).\nConcluídos: Claude Code e Claude Platform (Anthropic), Cybersecurity (FIAP), Redes e Hardware (Cisco) e LGPD (Fundação Bradesco)."],
+    cursos: ["Em andamento: Especialista em IA (Alura).\nConcluídos: Claude Code e Claude Platform (Anthropic), Cybersecurity (FIAP), Redes, Hardware e Sistemas Operacionais (Cisco) e LGPD (Fundação Bradesco)."],
     github: ["Meu GitHub: ", GITHUB],
     contato: ["LinkedIn: ", LINKEDIN, "\nE-mail: guilhermeaugustosl2003@gmail.com\nGitHub: ", GITHUB],
     sudo: ["Permissão negada. Aqui vale o menor privilégio."],
